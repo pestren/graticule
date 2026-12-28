@@ -19,6 +19,19 @@ const isPublic = createRouteMatcher([
 
 export default clerkMiddleware(
   async (auth, req) => {
+    // an invite link (/join?invite=CODE) remembers the code so step 2 is pre-filled after sign-up
+    const invite = req.nextUrl.pathname === "/join" ? req.nextUrl.searchParams.get("invite") : null;
+    if (invite && /^[A-Za-z0-9-]{12,20}$/.test(invite)) {
+      const res = NextResponse.next();
+      res.cookies.set("g_invite", invite.toUpperCase(), {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: req.nextUrl.protocol === "https:",
+        maxAge: 3600,
+        path: "/",
+      });
+      return res;
+    }
     if (isPublic(req)) return;
     const { userId, redirectToSignIn } = await auth();
     if (userId) return;

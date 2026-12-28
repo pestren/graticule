@@ -6,7 +6,7 @@
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test } from "@playwright/test";
 import { config } from "dotenv";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getDb } from "../src/db";
 import { users } from "../src/db/schema";
 import { foldHandle } from "../src/lib/handles";
@@ -38,6 +38,8 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     createdAt: new Date(Date.now() - 30 * 864e5),
   });
   const { code } = await createInvite(db, inviter.id);
+  // repeated local runs share one IP; start each run with a clean redeem counter (dev database only)
+  await db.execute(sql`delete from rate_limits where key like 'inviteRedeemIp:%'`);
 
   await setupClerkTestingToken({ page });
   await page.goto("/join");
@@ -96,4 +98,27 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     aiPref: "blur",
     onboardingStep: 6,
   });
+
+  // D11: the new member's Invites page — the limits show and hold
+  await page.goto("/settings/invites");
+  await expect(page.getByTestId("invites-left")).toHaveText("25");
+  await expect(page.getByText("0 / 5")).toBeVisible();
+  await page.getByRole("button", { name: "Create invite link" }).click();
+  const link = page.getByTestId("invite-link");
+  await expect(link).toContainText("/join?invite=");
+  await expect(page.getByTestId("invites-left")).toHaveText("24");
+  await expect(page.getByText(/^Waiting · expires/)).toBeVisible();
+  await page.getByRole("button", { name: "Revoke" }).click();
+  await expect(page.getByText("Revoked", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("invites-left")).toHaveText("25"); // a revoked, unused code is given back
+
+  // the link remembers the code for whoever opens it
+  const url = (await link.textContent())!;
+  const other = await page.context().browser()!.newContext();
+  const p2 = await other.newPage();
+  await p2.goto(url);
+  expect((await other.cookies()).find((c) => c.name === "g_invite")?.value).toBe(
+    url.split("invite=")[1],
+  );
+  await other.close();
 });

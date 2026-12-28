@@ -34,9 +34,9 @@ function Progress({ step }: { step: number }) {
   );
 }
 
-export function InviteStep() {
+export function InviteStep({ initial }: { initial: string }) {
   const router = useRouter();
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [inviter, setInviter] = useState<string | null>(null);
   const [pending, start] = useTransition();

@@ -10,7 +10,7 @@ pre-commit:
       run: npx prettier --check {staged_files}
     typecheck:
       glob: "*.{ts,tsx,mts}"
-      run: npx tsc --noEmit
+      run: npm run typecheck
     lint:
       glob: "*.{ts,tsx,mts,js,mjs}"
       run: npx eslint {staged_files}

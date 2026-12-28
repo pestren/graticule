@@ -4,7 +4,7 @@ import { NextRequest } from "next/server";
 import { eq, sql } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { DB } from "@/db";
-import { users } from "@/db/schema";
+import { auditLog, users } from "@/db/schema";
 import { testDb } from "@/test/pglite";
 import { handleClerkEvent, STEP, upsertUser } from "./users";
 
@@ -13,7 +13,7 @@ beforeAll(async () => {
   ({ db } = await testDb());
 }, 120_000);
 beforeEach(async () => {
-  await db.execute(sql`truncate users, webhook_events cascade`);
+  await db.execute(sql`truncate users, webhook_events, audit_log cascade`);
   process.env.GRATICULE_ADMIN_EMAILS = "founder@example.com";
 });
 
@@ -54,6 +54,16 @@ describe("Clerk users", () => {
   it("admin emails skip the invite step", async () => {
     const u = await upsertUser(db, { clerkUserId: "user_f", email: "Founder@example.com" });
     expect(u).toMatchObject({ role: "admin", onboardingStep: STEP.username });
+  });
+
+  it("a new session writes a sign_in audit row", async () => {
+    await handleClerkEvent(db, "msg_5", created);
+    await handleClerkEvent(db, "msg_6", {
+      type: "session.created",
+      data: { id: "sess_1", user_id: "user_1" } as never,
+    });
+    const rows = await db.select().from(auditLog);
+    expect(rows.map((r) => r.action)).toEqual(["sign_in"]);
   });
 
   it("deleting the Clerk account wipes personal fields", async () => {

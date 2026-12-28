@@ -48,8 +48,8 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [x] D8 Step 4, pick up to 3 interests; others greyed after 3; Continue enables at 1+ → saved to `users.interests` (2026-12-28: e2e — 4th pick disabled, saved as [historic, orbit, planet])
 - [x] D9 Step 5, AI setting Show/Blur/Hide (Blur default) with the removal note → saved to `users.ai_pref` (2026-12-28: e2e — Blur preselected, saved)
 - [x] D10 Finish → For You. Users who are half signed up are sent back to the step they reached → an e2e test runs the full sign-up (2026-12-28: e2e/signup.spec.ts runs the whole thing and checks the row; leaving at step 3 and opening /home returns to step 3)
-- [ ] D11 Invites page (screen 05): 17 of 25 left, today x/5, first week x/12, create/copy/revoke → the limits show and hold
-- [ ] D12 Audit log rows for sign-in, handle set and invite created → rows appear
+- [x] D11 Invites page (screen 05): 17 of 25 left, today x/5, first week x/12, create/copy/revoke → the limits show and hold (2026-12-28: /settings/invites — e2e shows 25 left and 0/5 today, creates a link, 24 left, revokes, back to 25; codes are shown once since only a hash is stored; an invite link pre-fills step 2 via a 1-hour cookie)
+- [x] D12 Audit log rows for sign-in, handle set and invite created → rows appear (2026-12-28: dev database has handle_set, invite_created, invite_redeemed, invite_revoked rows from the e2e run; sign_in comes from Clerk's session.created webhook, unit-tested, live once the webhook is registered at launch)
 
 ## E. Landing and Explore (screens 01, 02)
 - [ ] E1 Landing hero: the spiral (upright tiles, every type mixed, fixed), header fade/blur, reduced-motion still frame → matches the storyboard
@@ -122,4 +122,4 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---
-Done items: 30 of 92
+Done items: 32 of 92

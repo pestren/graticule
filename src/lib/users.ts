@@ -5,6 +5,7 @@
 import { eq, sql } from "drizzle-orm";
 import type { DB } from "@/db";
 import { users, webhookEvents } from "@/db/schema";
+import { audit } from "./audit";
 import { newId } from "./ids";
 
 export type User = typeof users.$inferSelect;
@@ -95,6 +96,9 @@ export async function handleClerkEvent(
       displayName: name,
       avatarUrl: d.image_url ?? null,
     });
+  } else if (evt.type === "session.created") {
+    const u = await userByClerkId(db, (evt.data as unknown as { user_id: string }).user_id);
+    if (u) await audit(db, u.id, "sign_in", { sessionId: evt.data.id });
   } else if (evt.type === "user.deleted") {
     await db
       .update(users)

@@ -1,0 +1,102 @@
+import { Suspense } from "react";
+import { getDb } from "@/db";
+import { INVITE_LIMITS, inviteStats, listInvites } from "@/lib/invites";
+import { requireMember } from "@/lib/viewer";
+import { CreateInvite, RevokeButton } from "./InviteControls";
+
+export const metadata = { title: "Invites" };
+
+const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+type Row = Awaited<ReturnType<typeof listInvites>>[number];
+
+function inviteStatus(r: Row) {
+  const expired = r.expiresAt.getTime() < Date.now();
+  if (r.usedAt) return { status: `Joined as @${r.usedByHandle ?? "…"}`, open: false };
+  if (r.revokedAt) return { status: "Revoked", open: false };
+  if (expired) return { status: "Expired", open: false };
+  return { status: `Waiting · expires ${fmt(r.expiresAt)}`, open: true };
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-[14px] bg-paper-2 px-4 py-3">
+      <div className="text-xs font-semibold tracking-wide text-faint uppercase">{label}</div>
+      <div className="mt-0.5 text-lg font-bold">{value}</div>
+    </div>
+  );
+}
+
+async function Invites() {
+  const me = await requireMember();
+  const db = getDb();
+  const [stats, rows] = await Promise.all([inviteStats(db, me.id), listInvites(db, me.id)]);
+
+  const blocked =
+    stats.left === 0
+      ? "You've used all 25 invites."
+      : stats.today >= INVITE_LIMITS.daily
+        ? "You've made 5 invites today. Try again tomorrow."
+        : stats.firstWeekLeft === 0
+          ? "New members can make 12 invites in their first week."
+          : undefined;
+
+  return (
+    <>
+      <section className="rounded-[22px] border border-line bg-white p-6">
+        <h2 className="text-xs font-semibold tracking-wide text-faint uppercase">Your invites</h2>
+        <p className="mt-2 mb-5">
+          <span className="text-[40px] leading-none font-bold" data-testid="invites-left">
+            {stats.left}
+          </span>{" "}
+          <span className="text-muted">of {INVITE_LIMITS.lifetime} left, for good</span>
+        </p>
+        <div className="mb-5 grid grid-cols-2 gap-3">
+          <Stat label="Today" value={`${stats.today} / ${INVITE_LIMITS.daily}`} />
+          <Stat
+            label="First 7 days"
+            value={stats.inFirstWeek ? `${stats.used} / ${INVITE_LIMITS.firstWeek}` : "Done"}
+          />
+        </div>
+        <CreateInvite disabled={!!blocked} reason={blocked} />
+        <p className="mt-4 text-sm text-muted">
+          Codes are single-use and expire after 14 days. Your invite tree is public on your profile.
+          Invites can be paused if the people you invite break the rules.
+        </p>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-3 text-lg font-bold">Sent</h2>
+        {rows.length === 0 ? (
+          <p className="text-muted">No invites yet.</p>
+        ) : (
+          <ul className="divide-y divide-line rounded-[18px] border border-line bg-white">
+            {rows.map((r) => {
+              const { status, open } = inviteStatus(r);
+              return (
+                <li key={r.id} className="flex items-center justify-between gap-4 px-5 py-3.5">
+                  <div>
+                    <div className="font-medium">{status}</div>
+                    <div className="text-sm text-faint">Created {fmt(r.createdAt)}</div>
+                  </div>
+                  {open && <RevokeButton id={r.id} />}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}
+
+export default function InvitesPage() {
+  return (
+    <>
+      <h1 className="mb-6 text-[28px] font-bold tracking-[-0.02em]">Invites</h1>
+      <Suspense fallback={<div className="h-72 rounded-[22px] bg-paper-2" />}>
+        <Invites />
+      </Suspense>
+    </>
+  );
+}

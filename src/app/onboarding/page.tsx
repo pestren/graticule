@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Logo } from "@/components/site/Logo";
@@ -14,7 +15,7 @@ async function CurrentStep() {
   switch (v.onboardingStep) {
     case STEP.signedIn:
     case STEP.invite:
-      return <InviteStep />;
+      return <InviteStep initial={(await cookies()).get("g_invite")?.value ?? ""} />;
     case STEP.username: {
       const guess = (v.email?.split("@")[0].split("+")[0] ?? "")
         .toLowerCase()
