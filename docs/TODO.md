@@ -8,8 +8,8 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 ---
 
 ## A. Repo and tooling
-- [ ] A1 Founder creates `pestren/graticule` (public, no README, no .gitignore, no licence, SHA-1) → repo URL opens
-- [ ] A2 `gh auth login` works on this machine with push access to `pestren` → `gh repo view pestren/graticule`
+- [x] A1 Founder created `pestren/graticule` (public) → repo opens (2026-12-28)
+- [x] A2 Push access from this machine (SSH as collaborator SAHU-01) → push succeeded (2026-12-28)
 - [x] A3 Scaffold Next.js 16.5.3 + React 19.3 + TypeScript + Tailwind 4 (npm, Node 24) → `npm run build` passes (2026-12-28)
 - [x] A4 `.gitignore` ignores .env* except `.env.example` (names only) → `.env.local` ignored, example tracked (2026-12-28)
 - [ ] A5 ESLint + Prettier + `tsc --noEmit` scripts → `pnpm lint && pnpm typecheck` pass
@@ -17,8 +17,8 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] A7 Vitest for unit tests, Playwright for end-to-end tests → one sample test of each passes
 - [ ] A8 GitHub Actions CI: install, lint, typecheck, unit tests, gitleaks; Actions pinned to SHAs → green on the first PR
 - [ ] A9 Repo settings: branch protection, secret scanning, push protection, Dependabot, CodeQL → visible in Settings
-- [ ] A10 Copy the docs folder and legal drafts into `docs/` → links work on GitHub
-- [ ] A11 First commit and push → visible at the repo URL
+- [x] A10 Docs and legal drafts in `docs/` → on GitHub (2026-12-28)
+- [x] A11 First commit and push → `main` at e89b14f on GitHub (2026-12-28)
 
 ## B. Design system (from the storyboard)
 - [ ] B1 Tokens: paper #F5F4F1, ink #1A1A18, crimson #B3122E, pink #FBE4EA/#8E0E25, greys; Inter + JetBrains Mono → `/dev/tokens` page
@@ -120,4 +120,4 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---
-Done items: 2 of 90
+Done items: 6 of 90
