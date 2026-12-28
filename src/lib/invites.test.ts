@@ -1,3 +1,4 @@
+import { TEST_SECRET } from "@/test/secrets";
 import { sql } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { DB } from "@/db";
@@ -13,7 +14,7 @@ import {
   revokeInvite,
 } from "./invites";
 
-const SECRET = "test-secret-that-is-long-enough-0123456789";
+const SECRET = TEST_SECRET;
 const A = "0190f000-0000-7000-8000-00000000000a";
 const B = "0190f000-0000-7000-8000-00000000000b";
 const C = "0190f000-0000-7000-8000-00000000000c";

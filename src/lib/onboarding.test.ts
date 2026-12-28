@@ -1,3 +1,4 @@
+import { TEST_SECRET } from "@/test/secrets";
 import { eq, sql } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { DB } from "@/db";
@@ -9,7 +10,7 @@ import { StepError, submitAiPref, submitHandle, submitInterests, submitInvite } 
 import { RateLimitedError } from "./rate-limit";
 import { STEP, upsertUser } from "./users";
 
-process.env.INVITE_HMAC_SECRET = "test-secret-that-is-long-enough-0123456789";
+process.env.INVITE_HMAC_SECRET = TEST_SECRET;
 const INVITER = "0190f000-0000-7000-8000-0000000000aa";
 const ip = { ip: "1.2.3.4", ipHash: "iphash" };
 let db: DB;
