@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -12,8 +13,22 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
-    </html>
+    <ClerkProvider
+      signInUrl="/sign-in"
+      signUpUrl="/join"
+      appearance={{
+        variables: {
+          colorPrimary: "#1a1a18",
+          colorForeground: "#1a1a18",
+          colorBackground: "#ffffff",
+          borderRadius: "14px",
+          fontFamily: "var(--font-inter)",
+        },
+      }}
+    >
+      <html lang="en" className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}>
+        <body className="flex min-h-full flex-col">{children}</body>
+      </html>
+    </ClerkProvider>
   );
 }

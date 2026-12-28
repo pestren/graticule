@@ -1,0 +1,43 @@
+/**
+ * Next 16 "proxy" (was middleware). Runs before every matched request.
+ * Public pages stay open; everything else needs a signed-in session.
+ * API routes answer 401 JSON instead of redirecting, so scripts and fetches get a clear error.
+ */
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
+
+const isPublic = createRouteMatcher([
+  "/",
+  "/explore(.*)",
+  "/search(.*)",
+  "/m/(.*)", // map pages
+  "/c/(.*)", // public collections
+  "/u/(.*)", // profiles
+  "/channels(.*)",
+  "/sign-in(.*)",
+  "/join(.*)",
+  "/legal/(.*)",
+  "/api/webhooks/(.*)", // verified by signature instead
+  "/dev/(.*)", // dev previews; each page 404s in production
+]);
+
+export default clerkMiddleware(
+  async (auth, req) => {
+    if (isPublic(req)) return;
+    const { userId, redirectToSignIn } = await auth();
+    if (userId) return;
+    if (req.nextUrl.pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "sign_in_required" }, { status: 401 });
+    }
+    return redirectToSignIn({ returnBackUrl: req.url });
+  },
+  { signInUrl: "/sign-in", signUpUrl: "/join" },
+);
+
+export const config = {
+  matcher: [
+    // everything except Next internals and static files
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api|trpc)(.*)",
+  ],
+};

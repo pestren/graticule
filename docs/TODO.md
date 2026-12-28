@@ -38,8 +38,8 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] C8 Per-PR Neon branch in CI (Neon GitHub Action) → a PR gets its own database
 
 ## D. Sign-in and sign-up (screens 05, 08)
-- [ ] D1 Clerk app "Graticule" (separate from Pestren); Google + email code; keys in env → sign in works locally
-- [ ] D2 `proxy.ts` (Next 16 renamed middleware to proxy) protecting `/(app)` routes; `auth()` checked in every server action → a logged-out request to a protected action gets 401
+- [ ] D1 Clerk app "Graticule" (separate from Pestren); Google + email code; keys in env → sign in works locally (2026-12-28: app created, keys in .env.local, /sign-in and /join render; waiting on a real sign-in)
+- [x] D2 `proxy.ts` (Next 16 renamed middleware to proxy) protecting `/(app)` routes; `auth()` checked in every server action → a logged-out request to a protected action gets 401 (2026-12-28: e2e/auth.spec.ts — /home redirects to /sign-in, /api/me returns 401)
 - [ ] D3 Clerk webhook `user.created` / `user.updated` with the Svix signature verified, writing the users row → a replayed event is ignored
 - [ ] D4 Step 1, sign in: Google / email buttons (storyboard 08) → reaches step 2
 - [ ] D5 Step 2, invite code: Turnstile, HMAC lookup, expiry and used checks, "Invited by @x", waitlist link → expired and used codes show clear errors
@@ -120,4 +120,4 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---
-Done items: 18 of 90
+Done items: 19 of 90
