@@ -13,14 +13,23 @@
     "secrets": "secretlint \"**/*\"",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "prepare": "lefthook install || true"
+    "prepare": "lefthook install || true",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-pgvector": "^0.2.0",
+    "@electric-sql/pglite-postgis": "^0.3.4",
     "@playwright/test": "^1.66.1",
     "@secretlint/secretlint-rule-preset-recommend": "^13.1.0",
     "@tailwindcss/turbopack": "4.3.3",
@@ -28,6 +37,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.4.0",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "lefthook": "^2.3.3",
