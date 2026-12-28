@@ -16,7 +16,11 @@ async function CurrentStep() {
     case STEP.invite:
       return <InviteStep />;
     case STEP.username: {
-      const guess = (v.email?.split("@")[0] ?? "").toLowerCase().replace(/[^a-z0-9._]/g, "");
+      const guess = (v.email?.split("@")[0].split("+")[0] ?? "")
+        .toLowerCase()
+        .replace(/[^a-z0-9._]/g, "")
+        .replace(/^[^a-z]+/, "")
+        .slice(0, 20);
       return <UsernameStep initial={guess} />;
     }
     case STEP.interests:

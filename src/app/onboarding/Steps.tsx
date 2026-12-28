@@ -114,12 +114,16 @@ export function UsernameStep({ initial }: { initial: string }) {
   // live check, 300 ms after typing stops
   useEffect(() => {
     if (!value.trim()) return;
+    let stale = false; // a slow answer for an older value must not overwrite the current one
     const t = setTimeout(() => {
       checkHandleAction(value)
-        .then(setCheck)
-        .catch(() => setCheck(null));
+        .then((r) => !stale && setCheck(r))
+        .catch(() => !stale && setCheck(null));
     }, 300);
-    return () => clearTimeout(t);
+    return () => {
+      stale = true;
+      clearTimeout(t);
+    };
   }, [value]);
 
   const shown = error ?? (check && !check.ok ? check.message : null);

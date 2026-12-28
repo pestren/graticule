@@ -34,20 +34,20 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [x] C4 CHECKs and triggers: 3 interests, title 80 / description 500, a source is needed before `ready`, the karma uniqueness rule → a test inserts bad rows and each is rejected (2026-12-28: 15 tests pass in PGlite with PostGIS and pgvector)
 - [x] C5 `create_invite()` function with the 25/5/12 limits under `FOR UPDATE` → a test fires 10 parallel calls and only the allowed number succeed (2026-12-28: scripts/invite-race.mts on Neon dev — 10 parallel calls, 5 created, 5 refused; plus 8 PGlite tests)
 - [ ] C6 Indexes from DATA_MODEL.md → `explain` on the feed queries shows index scans
-- [ ] C7 Seed script: the founder as user #1, 40 maps from the four tile sets, 6 collections → `pnpm db:seed`
+- [x] C7 Seed script: the founder as user #1, 40 maps from the four tile sets, 6 collections → `pnpm db:seed` (2026-12-28: `npm run db:seed` on Neon dev: @mapguy, 40 ready maps with sources, 6 collections; a second run does nothing. The founder becomes an admin via GRATICULE_ADMIN_EMAILS instead of a seeded row)
 - [ ] C8 Per-PR Neon branch in CI (Neon GitHub Action) → a PR gets its own database
 
 ## D. Sign-in and sign-up (screens 05, 08)
-- [ ] D1 Clerk app "Graticule" (separate from Pestren); Google + email code; keys in env → sign in works locally (2026-12-28: app created, keys in .env.local, /sign-in and /join render; waiting on a real sign-in)
+- [x] D1 Clerk app "Graticule" (separate from Pestren); Google + email code; keys in env → sign in works locally (2026-12-28: a real sign-up with an email code against the Clerk dev instance passes in e2e/signup.spec.ts; the Google button renders, clicking through it needs a person)
 - [x] D2 `proxy.ts` (Next 16 renamed middleware to proxy) protecting `/(app)` routes; `auth()` checked in every server action → a logged-out request to a protected action gets 401 (2026-12-28: e2e/auth.spec.ts — /home redirects to /sign-in, /api/me returns 401)
 - [x] D3 Clerk webhook `user.created` / `user.updated` with the Svix signature verified, writing the users row → a replayed event is ignored (2026-12-28: users.test.ts — replay ignored, forged signature rejected; row also created on first visit; endpoint gets registered at launch, LAUNCH.md)
-- [ ] D4 Step 1, sign in: Google / email buttons (storyboard 08) → reaches step 2
-- [ ] D5 Step 2, invite code: Turnstile, HMAC lookup, expiry and used checks, "Invited by @x", waitlist link → expired and used codes show clear errors
-- [ ] D6 Redeem rate limit: 5 per 10 min per IP (Postgres `rate_limits` + Cloudflare rule) → the 6th try is blocked
-- [ ] D7 Step 3, username: live check (debounced 300 ms), rules from PRODUCT_RULES, reserved list, look-alike fold, 3 suggestions → unit tests on 40 handle cases
-- [ ] D8 Step 4, pick up to 3 interests; others greyed after 3; Continue enables at 1+ → saved to `users.interests`
-- [ ] D9 Step 5, AI setting Show/Blur/Hide (Blur default) with the removal note → saved to `users.ai_pref`
-- [ ] D10 Finish → For You. Users who are half signed up are sent back to the step they reached → an e2e test runs the full sign-up
+- [x] D4 Step 1, sign in: Google / email buttons (storyboard 08) → reaches step 2 (2026-12-28: e2e — Clerk email + code lands on /onboarding step 2)
+- [x] D5 Step 2, invite code: Turnstile, HMAC lookup, expiry and used checks, "Invited by @x", waitlist link → expired and used codes show clear errors (2026-12-28: wrong code shows the friendly error, right code shows "Invited by @mapguy" in e2e; expired/used/revoked messages unit-tested; Turnstile renders and is verified once TURNSTILE keys exist)
+- [x] D6 Redeem rate limit: 5 per 10 min per IP (Postgres `rate_limits` + Cloudflare rule) → the 6th try is blocked (2026-12-28: Postgres limit per IP and per user, onboarding.test.ts — 6th try refused. The Cloudflare rule waits for the domain, LAUNCH.md)
+- [x] D7 Step 3, username: live check (debounced 300 ms), rules from PRODUCT_RULES, reserved list, look-alike fold, 3 suggestions → unit tests on 40 handle cases (2026-12-28: 43 handle tests; live check in the browser refuses "rnapguy" with suggestions; stale slow answers ignored)
+- [x] D8 Step 4, pick up to 3 interests; others greyed after 3; Continue enables at 1+ → saved to `users.interests` (2026-12-28: e2e — 4th pick disabled, saved as [historic, orbit, planet])
+- [x] D9 Step 5, AI setting Show/Blur/Hide (Blur default) with the removal note → saved to `users.ai_pref` (2026-12-28: e2e — Blur preselected, saved)
+- [x] D10 Finish → For You. Users who are half signed up are sent back to the step they reached → an e2e test runs the full sign-up (2026-12-28: e2e/signup.spec.ts runs the whole thing and checks the row; leaving at step 3 and opening /home returns to step 3)
 - [ ] D11 Invites page (screen 05): 17 of 25 left, today x/5, first week x/12, create/copy/revoke → the limits show and hold
 - [ ] D12 Audit log rows for sign-in, handle set and invite created → rows appear
 
@@ -122,4 +122,4 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---
-Done items: 21 of 92
+Done items: 30 of 92
