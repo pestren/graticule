@@ -25,7 +25,7 @@ A Next.js 16 app on Vercel, with its own Clerk instance (separate from Pestren).
 
 ## Still to decide (owner: founder)
 
-1. Final name and domain (`graticule.xyz` is a placeholder).
+1. ~~Final name and domain~~ Decided 2026-12-28: **Graticule** at `graticule.pestren.com` (see LAUNCH.md).
 2. Karma numbers (proposed: posting at 100, GeoTIFF at 500, paid page at 2,000).
 3. The first 25 founding members, who seed the invite tree.
 4. Insights (paid podcast and GeoJSON drops): launch in phase 3 or later?

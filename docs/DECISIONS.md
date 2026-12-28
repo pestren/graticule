@@ -48,6 +48,7 @@ Each entry: the choice, the options not taken, the reason, and what would make u
 | D-35 | **One repo** (`pestren/graticule`): app, database schema, jobs and docs together | Two repos (app + infra or docs) | One PR changes schema, code and docs together; one CI; one place for issues. Split only if a separate team or an open-source package appears | We publish a reusable package |
 | D-36 | **Neon = database, Cloudflare = files and CDN**, both from day one | Cloudflare D1 (SQLite) as the main database | D1 has no pgvector, PostGIS or row locks for invite limits. Neon holds the records; R2 holds the bytes | — |
 | D-37 | **Datasets (later)** on R2 + Neon, like Hugging Face | A separate data platform | R2 has no download fees, which is what makes free public datasets affordable. See DATASETS.md | Phase 5 |
+| D-38 | **Domain: `graticule.pestren.com`** (decided 2026-12-28) | A separate new domain | Launches under the Pestren brand with no new domain to buy; its own Clerk and Google sign-in records live under `graticule.`, so they don't clash with Pestren's. Can move to its own domain later with redirects | Launch |
 
 ## What we took from Pinterest and Cosmos, and what we left
 
