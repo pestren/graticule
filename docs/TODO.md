@@ -1,0 +1,123 @@
+# To-do list
+
+How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked. Each item is small enough to finish and check in one sitting. **An item is ticked only after it has been run and checked, not just written.** The check is noted after the arrow (→).
+
+**Scope of this build (founder, 2026-12-28):** screens 01 Landing, 02 Explore, 03 Map detail, 04 Settings›Profile + New map, 05 Join/handle/invites, 08 Sign-up flow, 09 For You + Create menu, 10 Following + ⋯ menu + Report + profile menu, and **13 Posting a map, the full cycle** (including 11 Add source).
+**Later:** 06 Channels, 12 Profile page, live map/GeoTIFF tiles, AI export/MCP, payments, datasets.
+
+---
+
+## A. Repo and tooling
+- [ ] A1 Founder creates `pestren/graticule` (public, no README, no .gitignore, no licence, SHA-1) → repo URL opens
+- [ ] A2 `gh auth login` works on this machine with push access to `pestren` → `gh repo view pestren/graticule`
+- [x] A3 Scaffold Next.js 16.5.3 + React 19.3 + TypeScript + Tailwind 4 (npm, Node 24) → `npm run build` passes (2026-12-28)
+- [x] A4 `.gitignore` ignores .env* except `.env.example` (names only) → `.env.local` ignored, example tracked (2026-12-28)
+- [ ] A5 ESLint + Prettier + `tsc --noEmit` scripts → `pnpm lint && pnpm typecheck` pass
+- [ ] A6 gitleaks pre-commit hook (lefthook) → committing a fake key is blocked
+- [ ] A7 Vitest for unit tests, Playwright for end-to-end tests → one sample test of each passes
+- [ ] A8 GitHub Actions CI: install, lint, typecheck, unit tests, gitleaks; Actions pinned to SHAs → green on the first PR
+- [ ] A9 Repo settings: branch protection, secret scanning, push protection, Dependabot, CodeQL → visible in Settings
+- [ ] A10 Copy the docs folder and legal drafts into `docs/` → links work on GitHub
+- [ ] A11 First commit and push → visible at the repo URL
+
+## B. Design system (from the storyboard)
+- [ ] B1 Tokens: paper #F5F4F1, ink #1A1A18, crimson #B3122E, pink #FBE4EA/#8E0E25, greys; Inter + JetBrains Mono → `/dev/tokens` page
+- [ ] B2 Components: Button (dark, outline, pill), IconButton, Input, Textarea with counter, Select, Toggle, Chip, Avatar, Menu, Dialog, Tooltip, Toast → `/dev/components` page
+- [ ] B3 Header (logged-out and logged-in versions), the Graticule logo SVG → both render
+- [ ] B4 Masonry grid component (CSS columns, keyboard focus order) → 30 tiles lay out
+- [ ] B5 Accessibility: focus rings, reduced-motion, labels; axe check in Playwright → 0 serious issues
+
+## C. Database (Neon + Drizzle)
+- [ ] C1 Neon project, `main` branch, pooled + direct connection strings in Vercel and `.env.local` (founder adds the keys) → `select 1` works
+- [ ] C2 Turn on extensions: `citext`, `pg_trgm`, `vector`, `postgis` → listed in `pg_extension`
+- [ ] C3 Drizzle schema for users, reserved_handles, invites, maps, map_sources, collections, collection_members, saves, follows, activity, notifications, likes, comments, karma_events, reports, mod_actions, audit_log → `drizzle-kit generate` makes the SQL
+- [ ] C4 CHECKs and triggers: 3 interests, title 80 / description 500, a source is needed before `ready`, the karma uniqueness rule → a test inserts bad rows and each is rejected
+- [ ] C5 `create_invite()` function with the 25/5/12 limits under `FOR UPDATE` → a test fires 10 parallel calls and only the allowed number succeed
+- [ ] C6 Indexes from DATA_MODEL.md → `explain` on the feed queries shows index scans
+- [ ] C7 Seed script: the founder as user #1, 40 maps from the four tile sets, 6 collections → `pnpm db:seed`
+- [ ] C8 Per-PR Neon branch in CI (Neon GitHub Action) → a PR gets its own database
+
+## D. Sign-in and sign-up (screens 05, 08)
+- [ ] D1 Clerk app "Graticule" (separate from Pestren); Google + email code; keys in env → sign in works locally
+- [ ] D2 `proxy.ts` (Next 16 renamed middleware to proxy) protecting `/(app)` routes; `auth()` checked in every server action → a logged-out request to a protected action gets 401
+- [ ] D3 Clerk webhook `user.created` / `user.updated` with the Svix signature verified, writing the users row → a replayed event is ignored
+- [ ] D4 Step 1, sign in: Google / email buttons (storyboard 08) → reaches step 2
+- [ ] D5 Step 2, invite code: Turnstile, HMAC lookup, expiry and used checks, "Invited by @x", waitlist link → expired and used codes show clear errors
+- [ ] D6 Redeem rate limit: 5 per 10 min per IP (Postgres `rate_limits` + Cloudflare rule) → the 6th try is blocked
+- [ ] D7 Step 3, username: live check (debounced 300 ms), rules from PRODUCT_RULES, reserved list, look-alike fold, 3 suggestions → unit tests on 40 handle cases
+- [ ] D8 Step 4, pick up to 3 interests; others greyed after 3; Continue enables at 1+ → saved to `users.interests`
+- [ ] D9 Step 5, AI setting Show/Blur/Hide (Blur default) with the removal note → saved to `users.ai_pref`
+- [ ] D10 Finish → For You. Users who are half signed up are sent back to the step they reached → an e2e test runs the full sign-up
+- [ ] D11 Invites page (screen 05): 17 of 25 left, today x/5, first week x/12, create/copy/revoke → the limits show and hold
+- [ ] D12 Audit log rows for sign-in, handle set and invite created → rows appear
+
+## E. Landing and Explore (screens 01, 02)
+- [ ] E1 Landing hero: the spiral (upright tiles, every type mixed, fixed), header fade/blur, reduced-motion still frame → matches the storyboard
+- [ ] E2 Headline types the 5 words (no cursor); the 2 overlapping maps pop in after the last letter; the search box types its example → timing checked by eye; no layout jump
+- [ ] E3 Search box submits to `/search?q=`; "Join for free" → sign-up → both links work
+- [ ] E4 Landing is static and cached at the CDN; logged-in visitors are redirected to For You → Lighthouse performance ≥ 90
+- [ ] E5 Explore: category pills (Featured + 12), "Selected by Graticule" collection cards, Trending searches, "Explore maps" masonry → renders with seed data
+- [ ] E6 Category filter via `?type=` with keyset pagination (infinite scroll, 30 per page) → no duplicates across pages
+- [ ] E7 Trending searches counted per hour in `search_counts` (24 h) → a search bumps its count
+- [ ] E8 `/search`: full text + trigram, filter by type, empty state → typos still find "Sanborn"
+
+## F. Map page (screen 03)
+- [ ] F1 `/m/[slug]`: image, title, type, description, required Source card, posted-by card, karma level → renders a seed map
+- [ ] F2 Like (heart) and Save → collection picker ("Profile ▾", new collection with Make private) → save shows in "Saved by"
+- [ ] F3 Comments: list, add (1,000 chars), plain text, links get `nofollow ugc` → XSS test string is shown as text
+- [ ] F4 "Similar maps" from pgvector (placeholder ordering until embeddings exist) → shows 12 maps
+- [ ] F5 ⋯ menu: Download, Copy image, Edit source (owner), Find similar, Report, Delete (owner) → each works or is hidden correctly
+- [ ] F6 Private collections never appear to others; their thumbnails use signed URLs → a test as another user gets 404
+
+## G. Feeds, Create menu, menus (screens 09, 10)
+- [ ] G1 For You: chips for the 3 interests with Edit; candidates = picked types + popular this week; "Save 5 maps" progress card → card fills as saves happen
+- [ ] G2 AI pref applied: blurred with "tap to view" / hidden / shown → each setting checked
+- [ ] G3 Following: activity cards ("@x saved 1 map to Y"), keyset pagination, Suggested sidebar → follow someone, see their activity
+- [ ] G4 For You and Following appear only when logged in → logged-out header shows Explore and Channels only
+- [ ] G5 Lightning panel: Today (followed you back), Suggested with Follow → notifications are marked read when opened
+- [ ] G6 Profile menu: View profile, Saved maps, Invites, Settings, Help center (mailto), Switch account, Log out, Grid size; no theme switch → each item works
+- [ ] G7 Create menu: Collection; Map post greyed out with a hover/focus tooltip below 100 karma; Import and Extension "soon" → tooltip is reachable by keyboard
+- [ ] G8 Report dialog: 10 reasons → `reports` row; copyright goes to the takedown form; thanks state; 20/day limit → row created, duplicate blocked
+
+## H. Settings › Profile and karma (screen 04, left)
+- [ ] H1 Settings tabs: Profile, Account, Feed & AI maps, Invites → each tab renders
+- [ ] H2 Profile fields: photo, name, username (30-day rule), bio (160), link → edits save
+- [ ] H3 Karma row: number, level, progress to 100, "How to earn" → matches `karma_events`
+- [ ] H4 Karma ledger function: +2 / +3 / +5 / +1, 30-a-day cap, no paying twice → unit tests
+- [ ] H5 "Show karma level on my profile" switch → hidden on the public profile when off
+
+## I. Posting a map, full cycle (screen 13, with 11)
+- [ ] I1 Step 01: "+ Create" opens the menu; the karma check runs on the server too (not just a greyed button) → posting with 38 karma via the API is refused
+- [ ] I2 Step 02: "New map" dialog with Browse files / Paste a link; daily limit 3/10 checked first → the 4th post today is refused with a message
+- [ ] I3 Step 03: dropping 2+ files is refused ("One map per post. Pick one"); wrong type or too big is refused before upload → tests for each
+- [ ] I4 Step 04a: `POST /api/uploads` creates a `pending` map and a presigned R2 PUT (10 min, fixed length, server key) → the URL fails after expiry and with a bigger file
+- [ ] I5 Step 04b: browser uploads straight to R2 with a progress bar; the form stays usable → 40 MB upload works on a throttled connection
+- [ ] I6 Step 04c: `media.process` job: sniff the real type, re-encode with sharp (EXIF/GPS gone), 3 thumbnail sizes, width and height → a photo's GPS data is gone in the output
+- [ ] I7 Step 04d: virus scan step (ClamAV container or service; a stub with a clear TODO if the service isn't chosen yet) → the EICAR test file is rejected
+- [ ] I8 Step 05: pHash dedupe; the "already on Graticule" card with Save theirs / It's different (sets `duplicate_of`) → re-uploading a seed map shows the card
+- [ ] I9 Step 06: title 80 / description 500 counters, one link only (a second link turns red), type, Save to (profile or collection) → validation runs on both client and server
+- [ ] I10 Step 07 (screen 11): Add source; "I found it" needs link + maker + licence; "I made it" needs the rights tick; Post stays grey until then → the database trigger also blocks `ready` without a source
+- [ ] I11 Step 08: Post → `processing`; the moderate job (classifier stubs behind one interface: nudity/violence, AI-generated, privacy, sensitive site) → unsure → `in_review`, fail → `rejected` with a reason
+- [ ] I12 Step 08: status polling every 2 s on that map only; "Checking your map" view → switches to the map page when ready
+- [ ] I13 Step 09: map page opens; activity row written (shows in followers' Following); appears in Explore and search; "2 of 3 today" → seen from a second account
+- [ ] I14 Edit later (text and source only; the file can't be changed) and Delete (removed from all collections) → both checked
+- [ ] I15 Drafts kept 7 days; files never posted are deleted by a daily job → a job test
+- [ ] I16 Paste a link: a job fetches it with the SSRF guard (https only, private IPs blocked, 3 redirects, 10 s, 50 MB) and fills in the source link → `http://169.254.169.254` is refused
+- [ ] I17 End-to-end Playwright: join → earn karma (seeded) → post → see it in a follower's feed → report it → moderator dismisses → passes in CI
+
+## J. Safety, limits and monitoring
+- [ ] J1 Postgres rate limits from SECURITY §6 on every listed action → each one tested
+- [ ] J2 Security headers: CSP with nonce, HSTS, nosniff, frame-ancestors none; media served from a separate domain → securityheaders.com shows A
+- [ ] J3 Sentry (client + server) with personal data scrubbed; request ID passed into jobs → a thrown test error appears
+- [ ] J4 `/api/health` checks the database and R2 → returns 200, and 503 when the database is down
+- [ ] J5 Moderator queue page (admin only, two-factor required): reports, in-review maps, actions logged → actions show in `mod_actions`
+
+## K. Load and launch checks (for this scope)
+- [ ] K1 Seed a Neon branch with 100k users and 1M maps → the seed script finishes
+- [ ] K2 k6: browse, search, map page, save, burst uploads, invite storm, viral map, at 300 rps for 15 min → p95 < 800 ms, errors < 0.5%
+- [ ] K3 Fix whatever K2 finds; re-run → passes
+- [ ] K4 Legal pages live: /terms, /privacy, /guidelines, /copyright (marked as draft until the lawyer signs off) → linked from the footer and sign-up
+- [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
+
+---
+Done items: 2 of 90
