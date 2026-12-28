@@ -29,6 +29,13 @@
       "when": 1798476376566,
       "tag": "0003_handle_fold",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798476481861,
+      "tag": "0004_user_avatar_email",
+      "breakpoints": true
     }
   ]
 }

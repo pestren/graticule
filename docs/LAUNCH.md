@@ -13,6 +13,9 @@ Domain decided 2026-12-28 (DECISIONS D-38). Do these in order. Each needs a DNS 
 3. Copy the new **live** keys (`pk_live_…`, `sk_live_…`) into Vercel → Environment Variables → **Production only**. Keep the `_test_` keys for Preview and Development.
 4. Recheck: email sign-in uses a code, password off, Google on with custom credentials (step 3).
 
+5. Clerk → **Webhooks** → Add endpoint `https://graticule.pestren.com/api/webhooks/clerk`, events `user.created`, `user.updated`, `user.deleted`. Copy its signing secret into Vercel as `CLERK_WEBHOOK_SIGNING_SECRET`. (The app also creates the user row on first visit, so sign-up works before this is set.)
+6. Vercel → Environment Variables: `GRATICULE_ADMIN_EMAILS` = the founder's sign-in email(s), `INVITE_HMAC_SECRET` = a new value from `openssl rand -base64 48` (production only; never reuse the local one).
+
 ## 3. Google sign-in for production
 1. Google Cloud (project **Graticule**) → Google Auth Platform → **Clients** → Clerk → Authorized redirect URIs → add `https://clerk.graticule.pestren.com/v1/oauth_callback` (Clerk shows the exact link in its production Google panel). Keep the dev link too.
 2. Paste the same Client ID and secret into Clerk **production** → SSO connections → Google → Use custom credentials.

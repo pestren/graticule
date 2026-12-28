@@ -40,7 +40,7 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 ## D. Sign-in and sign-up (screens 05, 08)
 - [ ] D1 Clerk app "Graticule" (separate from Pestren); Google + email code; keys in env → sign in works locally (2026-12-28: app created, keys in .env.local, /sign-in and /join render; waiting on a real sign-in)
 - [x] D2 `proxy.ts` (Next 16 renamed middleware to proxy) protecting `/(app)` routes; `auth()` checked in every server action → a logged-out request to a protected action gets 401 (2026-12-28: e2e/auth.spec.ts — /home redirects to /sign-in, /api/me returns 401)
-- [ ] D3 Clerk webhook `user.created` / `user.updated` with the Svix signature verified, writing the users row → a replayed event is ignored
+- [x] D3 Clerk webhook `user.created` / `user.updated` with the Svix signature verified, writing the users row → a replayed event is ignored (2026-12-28: users.test.ts — replay ignored, forged signature rejected; row also created on first visit; endpoint gets registered at launch, LAUNCH.md)
 - [ ] D4 Step 1, sign in: Google / email buttons (storyboard 08) → reaches step 2
 - [ ] D5 Step 2, invite code: Turnstile, HMAC lookup, expiry and used checks, "Invited by @x", waitlist link → expired and used codes show clear errors
 - [ ] D6 Redeem rate limit: 5 per 10 min per IP (Postgres `rate_limits` + Cloudflare rule) → the 6th try is blocked
@@ -122,4 +122,4 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---
-Done items: 20 of 92
+Done items: 21 of 92

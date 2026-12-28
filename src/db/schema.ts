@@ -58,6 +58,8 @@ export const users = pgTable(
     bio: text("bio"),
     linkUrl: text("link_url"),
     avatarKey: text("avatar_key"),
+    avatarUrl: text("avatar_url"), // from Google/Clerk until someone uploads their own (avatar_key)
+    email: text("email"), // primary verified email, copied from Clerk; never shown publicly
     karma: integer("karma").notNull().default(0), // cached sum of karma_events
     level: text("level").notNull().default("explorer"),
     interests: text("interests")
