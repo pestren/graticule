@@ -1,4 +1,7 @@
-import "dotenv/config";
+import { config } from "dotenv";
+
+// Local keys live in .env.local (git-ignored); on Vercel they come from the project settings.
+config({ path: ".env.local", quiet: true });
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({
