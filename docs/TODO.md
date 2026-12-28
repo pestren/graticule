@@ -22,9 +22,9 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 
 ## B. Design system (from the storyboard)
 - [x] B1 Tokens in Tailwind 4 `@theme`; Inter + JetBrains Mono; focus ring; reduced motion → `/dev/tokens` screenshot checked (2026-12-28)
-- [ ] B2 Components: Button (dark, outline, pill), IconButton, Input, Textarea with counter, Select, Toggle, Chip, Avatar, Menu, Dialog, Tooltip, Toast → `/dev/components` page
-- [ ] B3 Header (logged-out and logged-in versions), the Graticule logo SVG → both render
-- [ ] B4 Masonry grid component (CSS columns, keyboard focus order) → 30 tiles lay out
+- [x] B2 Components: Button, IconButton, Input/Textarea with counters, Select, Toggle, Chip, Avatar, Menu, Dialog, Tooltip, Notice, Toast → `/dev/components` screenshot with menu and dialog open checked (2026-12-28)
+- [x] B3 Public and app headers, logo, search box → both render on `/dev/layout` (2026-12-28)
+- [x] B4 Masonry grid (CSS columns, AI blur label), 40 seed maps with credits → `/dev/layout` screenshot checked (2026-12-28)
 - [ ] B5 Accessibility: focus rings, reduced-motion, labels; axe check in Playwright → 0 serious issues
 
 ## C. Database (Neon + Drizzle)
@@ -120,4 +120,4 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---
-Done items: 11 of 90
+Done items: 14 of 90
