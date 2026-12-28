@@ -58,6 +58,7 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] E4 Landing is static and cached at the CDN; logged-in visitors are redirected to For You → Lighthouse performance ≥ 90
 - [ ] E5 Explore: category pills (Featured + 12), "Selected by Graticule" collection cards, Trending searches, "Explore maps" masonry → renders with seed data
 - [ ] E5b Signed-out Explore: first 20 maps, then a "Join to see more" card; clicking any tile opens the Join / Log in prompt (PRODUCT_RULES "Signed-out visitors") → e2e: signed out sees exactly 20 tiles and no map page
+- [ ] E5c Share preview: map pages set Open Graph + X card tags (title, 1200×630 watermarked image, "on Graticule"); signed out, `/m/[slug]` shows title + small image + Log in / Join, nothing else → X Card Validator and a WhatsApp paste show the card; e2e: signed-out page has no source or description
 - [ ] E6 Category filter via `?type=` with keyset pagination (infinite scroll, 30 per page) → no duplicates across pages
 - [ ] E7 Trending searches counted per hour in `search_counts` (24 h) → a search bumps its count
 - [ ] E8 `/search`: full text + trigram, filter by type, empty state → typos still find "Sanborn"
@@ -121,4 +122,4 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---
-Done items: 19 of 91
+Done items: 19 of 92

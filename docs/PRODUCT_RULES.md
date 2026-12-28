@@ -11,7 +11,7 @@
 ## Signed-out visitors
 - Can see the landing page and Explore. Explore shows the first 20 maps only, then a "Join to see more" card.
 - Can't open a map's detail page, profiles, collections, search results or channels. Clicking a map opens the Join / Log in prompt instead.
-- Open question: whether shared map links should show a title and small image in link previews (WhatsApp, X) for signed-out people. For now they go to Log in.
+- Shared map links show a preview card on X, WhatsApp, iMessage and so on: the map's title, a small watermarked image and "on Graticule". Opening the link while signed out shows that same title and small image with a Log in / Join prompt. The full image, source, description and downloads stay hidden.
 
 ## Handles
 - 3–20 characters, a–z 0–9 `.` `_`.

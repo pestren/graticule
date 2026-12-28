@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 const isPublic = createRouteMatcher([
   "/",
   "/explore", // signed out: first 20 maps only (PRODUCT_RULES "Signed-out visitors")
+  "/m/(.*)", // signed out: title + small image + Log in prompt only, so share previews work
   "/sign-in(.*)",
   "/join(.*)",
   "/legal/(.*)",

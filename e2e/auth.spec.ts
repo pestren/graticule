@@ -18,10 +18,8 @@ test("public pages stay open", async ({ request }) => {
   expect((await request.get("/join")).status()).toBe(200);
 });
 
-test("signed-out visitors can't open map, profile, collection or search pages", async ({
-  page,
-}) => {
-  for (const path of ["/m/hist-00", "/u/mapguy", "/c/some-collection", "/search?q=sanborn"]) {
+test("signed-out visitors can't open profile, collection or search pages", async ({ page }) => {
+  for (const path of ["/u/mapguy", "/c/some-collection", "/search?q=sanborn"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/sign-in/);
   }
