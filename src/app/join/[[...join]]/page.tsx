@@ -14,7 +14,7 @@ export default function JoinPage() {
           Graticule is invite-only. You&apos;ll enter your invite code next.
         </p>
         <Suspense fallback={<div className="h-[480px] w-[400px]" />}>
-          <SignUp forceRedirectUrl="/home" />
+          <SignUp forceRedirectUrl="/onboarding" />
         </Suspense>
       </main>
     </>
