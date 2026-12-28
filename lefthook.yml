@@ -11,3 +11,6 @@ pre-commit:
     typecheck:
       glob: "*.{ts,tsx,mts}"
       run: npx tsc --noEmit
+    lint:
+      glob: "*.{ts,tsx,mts,js,mjs}"
+      run: npx eslint {staged_files}

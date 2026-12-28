@@ -113,7 +113,7 @@ export function UsernameStep({ initial }: { initial: string }) {
 
   // live check, 300 ms after typing stops
   useEffect(() => {
-    if (!value.trim()) return setCheck(null);
+    if (!value.trim()) return;
     const t = setTimeout(() => {
       checkHandleAction(value)
         .then(setCheck)
@@ -151,6 +151,7 @@ export function UsernameStep({ initial }: { initial: string }) {
             onChange={(e) => {
               setValue(e.target.value.toLowerCase());
               setError(null);
+              setCheck(null);
             }}
             maxLength={20}
             autoComplete="username"
