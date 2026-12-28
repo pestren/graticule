@@ -1,0 +1,10 @@
+pre-commit:
+  parallel: true
+  commands:
+    secrets:
+      glob: "*"
+      run: npx secretlint {staged_files}
+    format:
+      glob: "*.{ts,tsx,js,mjs,json,css,md}"
+      exclude: "docs/**"
+      run: npx prettier --check {staged_files}
