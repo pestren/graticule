@@ -73,6 +73,14 @@ describe("schema rules enforced by the database", () => {
     );
   });
 
+  it("a map can't be ready without a source", async () => {
+    await works(
+      `insert into maps (id, slug, owner_id, kind, type, title) values ('${id(14)}','s14','${id(1)}','image','orbit','No source yet')`,
+    );
+    await fails(`update maps set status = 'ready' where id = '${id(14)}'`);
+    await works(`update maps set status = 'ready' where id = '${id(12)}'`);
+  });
+
   it("stores a footprint polygon and an embedding", () =>
     works(
       `update maps set bbox = 'SRID=4326;POLYGON((-121.95 37.40,-121.85 37.40,-121.85 37.47,-121.95 37.47,-121.95 37.40))', embedding = array_fill(0.1, array[512])::vector where id = '${id(12)}'`,

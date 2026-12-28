@@ -30,8 +30,8 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 ## C. Database (Neon + Drizzle)
 - [ ] C1 Neon project, `main` branch, pooled + direct connection strings in Vercel and `.env.local` (founder adds the keys) → `select 1` works
 - [ ] C2 Turn on extensions: `citext`, `pg_trgm`, `vector`, `postgis` → listed in `pg_extension`
-- [ ] C3 Drizzle schema for users, reserved_handles, invites, maps, map_sources, collections, collection_members, saves, follows, activity, notifications, likes, comments, karma_events, reports, mod_actions, audit_log → `drizzle-kit generate` makes the SQL
-- [ ] C4 CHECKs and triggers: 3 interests, title 80 / description 500, a source is needed before `ready`, the karma uniqueness rule → a test inserts bad rows and each is rejected
+- [x] C3 Drizzle schema for users, reserved_handles, invites, maps, map_sources, collections, collection_members, saves, follows, activity, notifications, likes, comments, karma_events, reports, mod_actions, audit_log → `drizzle-kit generate` makes the SQL (2026-12-28: also stores rate_limits, feed_candidates, search_counts, webhook_events)
+- [x] C4 CHECKs and triggers: 3 interests, title 80 / description 500, a source is needed before `ready`, the karma uniqueness rule → a test inserts bad rows and each is rejected (2026-12-28: 15 tests pass in PGlite with PostGIS and pgvector)
 - [ ] C5 `create_invite()` function with the 25/5/12 limits under `FOR UPDATE` → a test fires 10 parallel calls and only the allowed number succeed
 - [ ] C6 Indexes from DATA_MODEL.md → `explain` on the feed queries shows index scans
 - [ ] C7 Seed script: the founder as user #1, 40 maps from the four tile sets, 6 collections → `pnpm db:seed`
@@ -120,4 +120,4 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---
-Done items: 14 of 90
+Done items: 16 of 90
