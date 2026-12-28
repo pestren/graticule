@@ -1,5 +1,6 @@
 import { Webhook } from "standardwebhooks";
 import { verifyWebhook } from "@clerk/nextjs/webhooks";
+import { NextRequest } from "next/server";
 import { eq, sql } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { DB } from "@/db";
@@ -70,7 +71,7 @@ describe("webhook signature", () => {
     const ts = Math.floor(Date.now() / 1000);
     const wh = new Webhook(secret);
     const good = wh.sign("msg_9", new Date(ts * 1000), body);
-    return new Request("http://localhost/api/webhooks/clerk", {
+    return new NextRequest("http://localhost/api/webhooks/clerk", {
       method: "POST",
       body,
       headers: {

@@ -5,6 +5,9 @@ pre-commit:
       glob: "*"
       run: npx secretlint {staged_files}
     format:
-      glob: "*.{ts,tsx,js,mjs,json,css,md}"
+      glob: "*.{ts,tsx,js,mjs,mts,json,css,md}"
       exclude: "docs/**"
       run: npx prettier --check {staged_files}
+    typecheck:
+      glob: "*.{ts,tsx,mts}"
+      run: npx tsc --noEmit
