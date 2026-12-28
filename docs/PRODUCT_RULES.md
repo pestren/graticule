@@ -8,6 +8,11 @@
 5. Choose the AI setting: Show, Blur (default) or Hide.
 6. Land on the For You feed, with the card "Save 5 maps to shape your feed".
 
+## Signed-out visitors
+- Can see the landing page and Explore. Explore shows the first 20 maps only, then a "Join to see more" card.
+- Can't open a map's detail page, profiles, collections, search results or channels. Clicking a map opens the Join / Log in prompt instead.
+- Open question: whether shared map links should show a title and small image in link previews (WhatsApp, X) for signed-out people. For now they go to Log in.
+
 ## Handles
 - 3–20 characters, a–z 0–9 `.` `_`.
 - Must start with a letter. No `..`, `__`, `._` or `_.`, and it can't end with `.`.

@@ -8,12 +8,7 @@ import { NextResponse } from "next/server";
 
 const isPublic = createRouteMatcher([
   "/",
-  "/explore(.*)",
-  "/search(.*)",
-  "/m/(.*)", // map pages
-  "/c/(.*)", // public collections
-  "/u/(.*)", // profiles
-  "/channels(.*)",
+  "/explore", // signed out: first 20 maps only (PRODUCT_RULES "Signed-out visitors")
   "/sign-in(.*)",
   "/join(.*)",
   "/legal/(.*)",
