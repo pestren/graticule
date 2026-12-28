@@ -12,16 +12,16 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [x] A2 Push access from this machine (SSH as collaborator SAHU-01) → push succeeded (2026-12-28)
 - [x] A3 Scaffold Next.js 16.5.3 + React 19.3 + TypeScript + Tailwind 4 (npm, Node 24) → `npm run build` passes (2026-12-28)
 - [x] A4 `.gitignore` ignores .env* except `.env.example` (names only) → `.env.local` ignored, example tracked (2026-12-28)
-- [ ] A5 ESLint + Prettier + `tsc --noEmit` scripts → `pnpm lint && pnpm typecheck` pass
-- [ ] A6 gitleaks pre-commit hook (lefthook) → committing a fake key is blocked
-- [ ] A7 Vitest for unit tests, Playwright for end-to-end tests → one sample test of each passes
-- [ ] A8 GitHub Actions CI: install, lint, typecheck, unit tests, gitleaks; Actions pinned to SHAs → green on the first PR
+- [x] A5 ESLint + Prettier + typecheck (`next typegen && tsc`) scripts → pass locally and in CI (2026-12-28)
+- [x] A6 lefthook pre-commit: secretlint + Prettier → a test private key is blocked. Token formats are covered by gitleaks in CI and GitHub push protection (2026-12-28)
+- [x] A7 Vitest + Playwright → both smoke tests pass (2026-12-28)
+- [x] A8 CI: lint, typecheck, format, unit tests, secretlint, gitleaks history scan; Actions pinned to SHAs; Dependabot (grouped, no majors) → green on main at 2da5696 (2026-12-28)
 - [ ] A9 Repo settings: branch protection, secret scanning, push protection, Dependabot, CodeQL → visible in Settings
 - [x] A10 Docs and legal drafts in `docs/` → on GitHub (2026-12-28)
 - [x] A11 First commit and push → `main` at e89b14f on GitHub (2026-12-28)
 
 ## B. Design system (from the storyboard)
-- [ ] B1 Tokens: paper #F5F4F1, ink #1A1A18, crimson #B3122E, pink #FBE4EA/#8E0E25, greys; Inter + JetBrains Mono → `/dev/tokens` page
+- [x] B1 Tokens in Tailwind 4 `@theme`; Inter + JetBrains Mono; focus ring; reduced motion → `/dev/tokens` screenshot checked (2026-12-28)
 - [ ] B2 Components: Button (dark, outline, pill), IconButton, Input, Textarea with counter, Select, Toggle, Chip, Avatar, Menu, Dialog, Tooltip, Toast → `/dev/components` page
 - [ ] B3 Header (logged-out and logged-in versions), the Graticule logo SVG → both render
 - [ ] B4 Masonry grid component (CSS columns, keyboard focus order) → 30 tiles lay out
@@ -120,4 +120,4 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---
-Done items: 6 of 90
+Done items: 11 of 90
