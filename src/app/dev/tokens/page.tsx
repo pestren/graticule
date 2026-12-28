@@ -19,7 +19,7 @@ const colors = [
 export const metadata = { title: "Tokens" };
 
 export default function TokensPage() {
-  if (process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production") notFound();
+  if (process.env.VERCEL_ENV === "production") notFound();
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-10 p-10">
       <h1 className="text-4xl font-extrabold tracking-tight">Design tokens</h1>
