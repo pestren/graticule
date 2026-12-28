@@ -46,6 +46,7 @@
     "prettier": "^3.10.3",
     "secretlint": "^15.4.0",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2"
