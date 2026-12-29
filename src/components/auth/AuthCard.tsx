@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PublicHeader } from "@/components/site/Header";
-import { GoogleButton } from "./GoogleButton";
+import { AuthMethods } from "./AuthMethods";
 
 /** Storyboard 08, step 1: one card, one Google button. */
 export function AuthCard({ mode }: { mode: "join" | "sign-in" }) {
@@ -19,8 +19,8 @@ export function AuthCard({ mode }: { mode: "join" | "sign-in" }) {
               ? "Invite-only for now. Anyone can browse."
               : "Welcome back. Pick up where you left off."}
           </p>
-          <Suspense fallback={<div className="h-14 rounded-full bg-paper-2" />}>
-            <GoogleButton />
+          <Suspense fallback={<div className="h-[124px] rounded-[22px] bg-paper-2" />}>
+            <AuthMethods />
           </Suspense>
           {join && (
             <p className="mt-4 text-sm text-muted">You&apos;ll enter your invite code next.</p>

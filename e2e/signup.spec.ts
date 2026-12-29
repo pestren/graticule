@@ -1,10 +1,10 @@
 /**
- * The full sign-up (TODO D10): Google-only Join page → (test ticket sign-in) → invite → username → interests → AI → For You.
+ * The full sign-up (TODO D10): Join page (Google or email code; test email + 424242) → invite → username → interests → AI → For You.
  * Uses Clerk's test mode (…+clerk_test@ emails, code 424242) and a fresh inviter made by the test; @mapguy (seed) for the look-alike check.
  * Needs .env.local with the dev database and Clerk test keys.
  */
 import { createClerkClient } from "@clerk/backend";
-import { clerk, setupClerkTestingToken } from "@clerk/testing/playwright";
+import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test } from "@playwright/test";
 import { config } from "dotenv";
 import { eq, sql } from "drizzle-orm";
@@ -42,23 +42,21 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
   // repeated local runs share one IP; start each run with a clean redeem counter (dev database only)
   await db.execute(sql`delete from rate_limits where key like 'inviteRedeemIp:%'`);
 
-  // Join is Google-only: one button, no email or password fields
+  // Join offers Google or an email code; never a password box
   await setupClerkTestingToken({ page });
   await page.goto("/join");
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
-  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
 
-  // Google itself can't be automated, so the test makes the Clerk account directly and signs in with a one-time ticket
-  const clerkApi = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY! });
+  // email path through our own screen: Clerk test emails accept the code 424242
   const email = `graticule${stamp}+clerk_test@example.com`;
-  const clerkUser = await clerkApi.users.createUser({
-    emailAddress: [email],
-    skipPasswordRequirement: true,
-  });
-  test.info().attach("clerk user", { body: clerkUser.id });
+  await page.getByRole("button", { name: "Continue with email" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a code" }).click();
+  await page.getByLabel("Code").fill("424242");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const clerkApi = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY! });
   try {
-    await clerk.signIn({ page, emailAddress: email });
-    await page.goto("/home");
     await page.waitForURL(/\/onboarding/, { timeout: 30_000 });
 
     // step 2: a wrong code is refused clearly, the right one shows the inviter
@@ -132,6 +130,8 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     );
     await other.close();
   } finally {
-    await clerkApi.users.deleteUser(clerkUser.id).catch(() => {});
+    // remove the test account from Clerk again
+    const { data } = await clerkApi.users.getUserList({ emailAddress: [email] });
+    for (const u of data) await clerkApi.users.deleteUser(u.id).catch(() => {});
   }
 });

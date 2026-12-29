@@ -5,7 +5,7 @@ import { useState } from "react";
 import { cx } from "@/components/ui";
 
 /**
- * The only way in: Google (decision 2026-12-29, no email/password). New people are moved from
+ * Google sign-in (with email codes as the other option; no passwords, decision 2026-12-29). New people are moved from
  * sign-in to sign-up by Clerk automatically; everyone lands on /home, which sends new members to
  * the invite step.
  */
