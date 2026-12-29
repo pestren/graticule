@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("signed-out visitors are sent to our sign-in page", async ({ page }) => {
   await page.goto("/home");
   await expect(page).toHaveURL(/\/sign-in/);
-  await expect(page.getByText("Sign in to Graticule")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Log in to Graticule" })).toBeVisible();
 });
 
 test("protected API answers 401 when signed out", async ({ request }) => {

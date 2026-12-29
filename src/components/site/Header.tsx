@@ -44,9 +44,11 @@ export function PublicHeader({ active, overlay }: { active?: HeaderTab; overlay?
         <NavLink href="/explore" active={active === "explore"}>
           Explore
         </NavLink>
-        <NavLink href="/channels" active={active === "channels"}>
-          Channels
-        </NavLink>
+        <span className="hidden sm:inline">
+          <NavLink href="/channels" active={active === "channels"}>
+            Channels
+          </NavLink>
+        </span>
       </nav>
       <Link href="/" className="hidden text-ink no-underline md:block">
         <Wordmark />
@@ -54,13 +56,13 @@ export function PublicHeader({ active, overlay }: { active?: HeaderTab; overlay?
       <div className="flex flex-1 items-center justify-end gap-3">
         <Link
           href="/sign-in"
-          className="px-3 text-[17px] font-medium text-faint no-underline hover:text-ink"
+          className="px-3 text-[17px] font-medium whitespace-nowrap text-faint no-underline hover:text-ink"
         >
           Log in
         </Link>
         <Link
           href="/join"
-          className="rounded-full bg-ink px-6 py-3.5 text-[17px] font-semibold text-white no-underline hover:bg-ink-2"
+          className="rounded-full bg-ink px-5 py-3 text-[17px] font-semibold whitespace-nowrap text-white no-underline hover:bg-ink-2 sm:px-6 sm:py-3.5"
         >
           Join
         </Link>

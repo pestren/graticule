@@ -1,69 +1,76 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Headline, type HeadlineSet } from "@/components/landing/Headline";
+import { Spiral } from "@/components/landing/Spiral";
+import { PublicHeader } from "@/components/site/Header";
+import { SiteFooter } from "@/components/site/Footer";
 
-export default function Home() {
+/** Static landing (E1–E4). Signed-in visitors are sent to For You by proxy.ts before this renders. */
+const seed = (p: string, n: number) => `/seed/${p}_${String(n).padStart(2, "0")}.jpg`;
+
+// one fixed mix of every type; it never changes while the headline cycles
+const POOL = Array.from({ length: 40 }, (_, k) =>
+  seed(["hist", "orbit", "planet", "ref"][k % 4], Math.floor(k / 4) % 10),
+);
+
+const SETS: HeadlineSet[] = [
+  {
+    word: "map reference",
+    q: "street maps of Tokyo",
+    alt: "Street map",
+    pair: [seed("ref", 0), seed("ref", 3)],
+  },
+  {
+    word: "dream map",
+    q: "fantasy and collage maps",
+    alt: "Colourful salt ponds from orbit",
+    pair: [seed("planet", 2), seed("planet", 7)],
+  },
+  {
+    word: "map style",
+    q: "hand-drawn topo styles",
+    alt: "1961 topographic map",
+    pair: [seed("hist", 0), seed("hist", 3)],
+  },
+  {
+    word: "GIS layer",
+    q: "Sentinel-2 land cover",
+    alt: "Satellite image",
+    pair: [seed("planet", 0), seed("planet", 4)],
+  },
+  {
+    word: "site basemap",
+    q: "parcel and cadastre maps",
+    alt: "Aerial photo",
+    pair: [seed("orbit", 0), seed("orbit", 3)],
+  },
+];
+
+export default function Landing() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <div className="relative h-[100svh] min-h-[720px] overflow-hidden bg-paper">
+        <Spiral images={POOL} />
+        <div className="relative z-50">
+          <PublicHeader overlay />
+        </div>
+        <main className="relative z-50 flex flex-col items-center gap-8 px-6 pt-[14vh] text-center sm:gap-[34px]">
+          <Headline sets={SETS} />
+          <Link
+            href="/join"
+            className="rounded-full bg-ink px-[34px] py-5 text-[18px] font-semibold text-white no-underline hover:bg-ink-2"
+          >
+            Join Graticule for free
+          </Link>
+          <p className="text-sm text-muted">
+            Invite-only for now.{" "}
+            <Link href="/explore" className="font-semibold text-ink">
+              Browse maps
+            </Link>{" "}
+            without an account.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        </main>
+      </div>
+      <SiteFooter />
+    </>
   );
 }

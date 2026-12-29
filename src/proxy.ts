@@ -12,6 +12,7 @@ const isPublic = createRouteMatcher([
   "/m/(.*)", // signed out: title + small image + Log in prompt only, so share previews work
   "/sign-in(.*)",
   "/join(.*)",
+  "/sso-callback", // Google returns here
   "/legal/(.*)",
   "/api/webhooks/(.*)", // verified by signature instead
   "/dev/(.*)", // dev previews; each page 404s in production
@@ -31,6 +32,12 @@ export default clerkMiddleware(
         path: "/",
       });
       return res;
+    }
+    // the landing page is for visitors; members go straight to For You
+    if (req.nextUrl.pathname === "/") {
+      const { userId } = await auth();
+      if (userId) return NextResponse.redirect(new URL("/home", req.url));
+      return;
     }
     if (isPublic(req)) return;
     const { userId, redirectToSignIn } = await auth();
