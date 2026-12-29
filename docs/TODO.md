@@ -38,7 +38,7 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] C8 Per-PR Neon branch in CI (Neon GitHub Action) → a PR gets its own database
 
 ## D. Sign-in and sign-up (screens 05, 08)
-- [x] D1 Clerk app "Graticule" (separate from Pestren); Google + email code; keys in env → sign in works locally (2026-12-28: a real sign-up with an email code against the Clerk dev instance passes in e2e/signup.spec.ts; the Google button renders, clicking through it needs a person)
+- [x] D1 Clerk app "Graticule" (separate from Pestren); Google + email code; keys in env → sign in works locally (2026-12-29: passwords switched off in Clerk dev + prod; our own Join/Log in screen offers Google or an email code only. 2026-12-28: a real sign-up with an email code against the Clerk dev instance passes in e2e/signup.spec.ts; the Google button renders, clicking through it needs a person)
 - [x] D2 `proxy.ts` (Next 16 renamed middleware to proxy) protecting `/(app)` routes; `auth()` checked in every server action → a logged-out request to a protected action gets 401 (2026-12-28: e2e/auth.spec.ts — /home redirects to /sign-in, /api/me returns 401)
 - [x] D3 Clerk webhook `user.created` / `user.updated` with the Svix signature verified, writing the users row → a replayed event is ignored (2026-12-28: users.test.ts — replay ignored, forged signature rejected; row also created on first visit; endpoint gets registered at launch, LAUNCH.md)
 - [x] D4 Step 1, sign in: Google / email buttons (storyboard 08) → reaches step 2 (2026-12-28: e2e — Clerk email + code lands on /onboarding step 2)
@@ -52,10 +52,10 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [x] D12 Audit log rows for sign-in, handle set and invite created → rows appear (2026-12-28: dev database has handle_set, invite_created, invite_redeemed, invite_revoked rows from the e2e run; sign_in comes from Clerk's session.created webhook, unit-tested, live once the webhook is registered at launch)
 
 ## E. Landing and Explore (screens 01, 02)
-- [ ] E1 Landing hero: the spiral (upright tiles, every type mixed, fixed), header fade/blur, reduced-motion still frame → matches the storyboard
-- [ ] E2 Headline types the 5 words (no cursor); the 2 overlapping maps pop in after the last letter; the search box types its example → timing checked by eye; no layout jump
-- [ ] E3 Search box submits to `/search?q=`; "Join for free" → sign-up → both links work
-- [ ] E4 Landing is static and cached at the CDN; logged-in visitors are redirected to For You → Lighthouse performance ≥ 90
+- [x] E1 Landing hero: the spiral (upright tiles, every type mixed, fixed), header fade/blur, reduced-motion still frame → matches the storyboard (2026-12-29: desktop + phone screenshots checked; tiles shrink on phones; live on graticule.pestren.com)
+- [x] E2 Headline types the 5 words (no cursor); the 2 overlapping maps pop in after the last letter; the search box types its example → timing checked by eye; no layout jump (2026-12-29: "map reference" typed with the pair popped and the example typing in the search box, screenshot checked)
+- [ ] E3 Search box submits to `/search?q=`; "Join for free" → sign-up → both links work (2026-12-29: Join link works; ticks when /search exists, E8)
+- [ ] E4 Landing is static and cached at the CDN; logged-in visitors are redirected to For You → Lighthouse performance ≥ 90 (2026-12-29: redirect for members done; Lighthouse not run yet)
 - [ ] E5 Explore: category pills (Featured + 12), "Selected by Graticule" collection cards, Trending searches, "Explore maps" masonry → renders with seed data
 - [ ] E5b Signed-out Explore: first 20 maps, then a "Join to see more" card; clicking any tile opens the Join / Log in prompt (PRODUCT_RULES "Signed-out visitors") → e2e: signed out sees exactly 20 tiles and no map page
 - [ ] E5c Share preview: map pages set Open Graph + X card tags (title, 1200×630 watermarked image, "on Graticule"); signed out, `/m/[slug]` shows title + small image + Log in / Join, nothing else → X Card Validator and a WhatsApp paste show the card; e2e: signed-out page has no source or description
@@ -118,7 +118,7 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K1 Seed a Neon branch with 100k users and 1M maps → the seed script finishes
 - [ ] K2 k6: browse, search, map page, save, burst uploads, invite storm, viral map, at 300 rps for 15 min → p95 < 800 ms, errors < 0.5%
 - [ ] K3 Fix whatever K2 finds; re-run → passes
-- [ ] K4 Legal pages live: /legal/terms, /legal/privacy, /legal/guidelines, /legal/copyright (marked as draft until the lawyer signs off) → linked from the footer and sign-up (2026-12-29: /legal/privacy, /legal/terms, /legal/guidelines, /legal/copyright render from docs/legal with a draft banner, linked under sign-up; footer link comes with the landing page)
+- [x] K4 Legal pages live: /legal/terms, /legal/privacy, /legal/guidelines, /legal/copyright (marked as draft until the lawyer signs off) → linked from the footer and sign-up (2026-12-29: /legal/privacy, /legal/terms, /legal/guidelines, /legal/copyright render from docs/legal with a draft banner, linked under sign-up; footer on the landing links all four, checked live on graticule.pestren.com)
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---
