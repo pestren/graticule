@@ -48,3 +48,50 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Legal pages (rendered markdown) */
+.legal h2 {
+  margin: 2rem 0 0.6rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.legal h3 {
+  margin: 1.4rem 0 0.4rem;
+  font-weight: 700;
+}
+.legal p,
+.legal li {
+  line-height: 1.65;
+  color: var(--color-ink-2, #3a3935);
+}
+.legal p {
+  margin: 0.6rem 0;
+}
+.legal ul,
+.legal ol {
+  margin: 0.6rem 0 0.6rem 1.25rem;
+  list-style: disc;
+}
+.legal ol {
+  list-style: decimal;
+}
+.legal a {
+  text-decoration: underline;
+}
+.legal table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.legal th,
+.legal td {
+  border-bottom: 1px solid var(--color-line, #e2dfd8);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.legal th {
+  font-weight: 600;
+}

@@ -118,7 +118,7 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K1 Seed a Neon branch with 100k users and 1M maps → the seed script finishes
 - [ ] K2 k6: browse, search, map page, save, burst uploads, invite storm, viral map, at 300 rps for 15 min → p95 < 800 ms, errors < 0.5%
 - [ ] K3 Fix whatever K2 finds; re-run → passes
-- [ ] K4 Legal pages live: /terms, /privacy, /guidelines, /copyright (marked as draft until the lawyer signs off) → linked from the footer and sign-up
+- [ ] K4 Legal pages live: /legal/terms, /legal/privacy, /legal/guidelines, /legal/copyright (marked as draft until the lawyer signs off) → linked from the footer and sign-up (2026-12-29: /legal/privacy, /legal/terms, /legal/guidelines, /legal/copyright render from docs/legal with a draft banner, linked under sign-up; footer link comes with the landing page)
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---

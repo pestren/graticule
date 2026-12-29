@@ -20,13 +20,13 @@
 - We don't show your karma number unless you choose to show your level.
 
 ## Who we share with (processors)
-Clerk (sign-in), Neon (database), Cloudflare (storage and delivery), Vercel (hosting), Upstash (rate limits), Inngest (background jobs), Resend (email), Sentry and Axiom (error and log monitoring), and our payment provider. Each one processes data only on our instructions. [List with links, and the regions where data is stored.]
+Clerk (sign-in), Neon (database), Cloudflare (storage and delivery), Vercel (hosting), Inngest (background jobs), Resend (email), Sentry and Axiom (error and log monitoring), and our payment provider. Each one processes data only on our instructions. [List with links, and the regions where data is stored.]
 
 ## Public by default
 Map posts, public collections, your handle, bio and comments are public and can be found through search engines. Private collections are visible only to you and the collaborators you add.
 
 ## Your rights
-Access, export, correct or delete your data from Settings, or by email at privacy@[domain]. We answer within 30 days. EU and UK residents have GDPR rights, including the right to complain to a data protection authority. California residents have CCPA/CPRA rights. We don't "sell" or "share" data as those laws define it.
+Access, export, correct or delete your data from Settings, or by email at core@pestren.com. We answer within 30 days. EU and UK residents have GDPR rights, including the right to complain to a data protection authority. California residents have CCPA/CPRA rights. We don't "sell" or "share" data as those laws define it.
 
 ## Children
 Graticule isn't for children under 13 (16 in the EU and UK). We delete accounts we learn belong to them.
@@ -35,4 +35,4 @@ Graticule isn't for children under 13 (16 in the EU and UK). We delete accounts 
 Only essential cookies (sign-in and security) and privacy-friendly analytics without ad tracking. [Confirm the analytics tool; add a consent banner if non-essential cookies are used in the EU.]
 
 ## Changes and contact
-30 days' notice for material changes. Contact: privacy@[domain], [entity, address].
+30 days' notice for material changes. Contact: core@pestren.com, [entity, address].

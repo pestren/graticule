@@ -2,7 +2,7 @@
 
 > **A lawyer must review this.** To keep DMCA safe-harbour protection, register a designated agent with the US Copyright Office (dmca.copyright.gov) before launch.
 
-**If you own a work posted on Graticule without permission,** use the takedown form (Report → Copyright) or email copyright@[domain]. Include:
+**If you own a work posted on Graticule without permission,** use the takedown form (Report → Copyright) or email core@pestren.com. Include:
 1. your name, contact details and signature;
 2. the work you own (a link or description);
 3. the Graticule URL of each post;

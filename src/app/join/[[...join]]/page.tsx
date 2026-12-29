@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SignUp } from "@clerk/nextjs";
 import { Suspense } from "react";
 import { PublicHeader } from "@/components/site/Header";
@@ -16,6 +17,21 @@ export default function JoinPage() {
         <Suspense fallback={<div className="h-[480px] w-[400px]" />}>
           <SignUp forceRedirectUrl="/onboarding" />
         </Suspense>
+        <p className="max-w-[400px] text-center text-xs text-faint">
+          By joining you agree to the{" "}
+          <Link href="/legal/terms" className="underline">
+            Terms
+          </Link>
+          ,{" "}
+          <Link href="/legal/privacy" className="underline">
+            Privacy Policy
+          </Link>{" "}
+          and{" "}
+          <Link href="/legal/guidelines" className="underline">
+            Community Guidelines
+          </Link>
+          .
+        </p>
       </main>
     </>
   );

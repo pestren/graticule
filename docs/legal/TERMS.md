@@ -60,4 +60,4 @@ Graticule and its content are provided "as is". **Maps may be historic, inaccura
 ## 15. Changes
 We'll notify you of material changes at least 30 days ahead, by email or in the app.
 
-Contact: help@[domain]
+Contact: core@pestren.com
