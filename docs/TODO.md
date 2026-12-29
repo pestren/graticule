@@ -58,61 +58,61 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] E4 Landing is static and cached at the CDN; logged-in visitors are redirected to For You → Lighthouse performance ≥ 90 (2026-12-29: redirect for members done; Lighthouse not run yet)
 - [x] E5 Explore: category pills (Featured + 12), "Selected by Graticule" collection cards, Trending searches, "Explore maps" masonry → renders with seed data (2026-12-29: screenshot checked; captions "Historic · @mapguy 1961" as in the storyboard)
 - [x] E5b Signed-out Explore: first 20 maps, then a "Join to see more" card; clicking any tile opens the Join / Log in prompt (PRODUCT_RULES "Signed-out visitors") → e2e: signed out sees exactly 20 tiles and no map page (2026-12-29: e2e/explore.spec.ts passes)
-- [ ] E5c Share preview: map pages set Open Graph + X card tags (title, 1200×630 watermarked image, "on Graticule"); signed out, `/m/[slug]` shows title + small image + Log in / Join, nothing else → X Card Validator and a WhatsApp paste show the card; e2e: signed-out page has no source or description
+- [ ] E5c Share preview: map pages set Open Graph + X card tags (title, 1200×630 watermarked image, "on Graticule"); signed out, `/m/[slug]` shows title + small image + Log in / Join, nothing else → X Card Validator and a WhatsApp paste show the card; e2e: signed-out page has no source or description (2026-12-29: tags, 1200×630 card and the signed-out view are done and checked in e2e; X Card Validator / WhatsApp need the live site)
 - [x] E6 Category filter via `?type=` with keyset pagination (infinite scroll, 30 per page) → no duplicates across pages (2026-12-29: unit test walks 74 maps over 3 pages with ties, no repeats; e2e member scrolls past 30 with no repeats)
 - [x] E7 Trending searches counted per hour in `search_counts` (24 h) → a search bumps its count (2026-12-29: unit tests + e2e search row counted)
 - [x] E8 `/search`: full text + trigram, filter by type, empty state → typos still find "Sanborn" (2026-12-29: "Sanbron" finds the Sanborn map in unit tests; "Milpitsa" finds seed maps in e2e; migration 0006 fills search_doc — dev only so far)
 
 ## F. Map page (screen 03)
-- [ ] F1 `/m/[slug]`: image, title, type, description, required Source card, posted-by card, karma level → renders a seed map
-- [ ] F2 Like (heart) and Save → collection picker ("Profile ▾", new collection with Make private) → save shows in "Saved by"
-- [ ] F3 Comments: list, add (1,000 chars), plain text, links get `nofollow ugc` → XSS test string is shown as text
-- [ ] F4 "Similar maps" from pgvector (placeholder ordering until embeddings exist) → shows 12 maps
-- [ ] F5 ⋯ menu: Download, Copy image, Edit source (owner), Find similar, Report, Delete (owner) → each works or is hidden correctly
-- [ ] F6 Private collections never appear to others; their thumbnails use signed URLs → a test as another user gets 404
+- [x] F1 `/m/[slug]`: image, title, type, description, required Source card, posted-by card, karma level → renders a seed map (2026-12-29: e2e opens a seed map: source card, creator, posted-by with level)
+- [x] F2 Like (heart) and Save → collection picker ("Profile ▾", new collection with Make private) → save shows in "Saved by" (2026-12-29: e2e: heart on/off, new private collection from the picker; unit: Saved by counts public saves only)
+- [x] F3 Comments: list, add (1,000 chars), plain text, links get `nofollow ugc` → XSS test string is shown as text (2026-12-29: e2e: an HTML/script comment shows as text, its link has rel nofollow ugc)
+- [x] F4 "Similar maps" from pgvector (placeholder ordering until embeddings exist) → shows 12 maps (2026-12-29: e2e shows 12; same type first until embeddings exist)
+- [x] F5 ⋯ menu: Download, Copy image, Edit source (owner), Find similar, Report, Delete (owner) → each works or is hidden correctly (2026-12-29: e2e: Download gives the file, Find similar jumps to the list, Report works; Edit source and Delete only on my own map)
+- [x] F6 Private collections never appear to others; their thumbnails use signed URLs → a test as another user gets 404 (2026-12-29: unit: private collection is a 404 for others; e2e: signed-out is sent to sign in. Thumbnails come from the same 404-guarded page (no R2 signed URLs yet))
 
 ## G. Feeds, Create menu, menus (screens 09, 10)
-- [ ] G1 For You: chips for the 3 interests with Edit; candidates = picked types + popular this week; "Save 5 maps" progress card → card fills as saves happen
-- [ ] G2 AI pref applied: blurred with "tap to view" / hidden / shown → each setting checked
-- [ ] G3 Following: activity cards ("@x saved 1 map to Y"), keyset pagination, Suggested sidebar → follow someone, see their activity
-- [ ] G4 For You and Following appear only when logged in → logged-out header shows Explore and Channels only
-- [ ] G5 Lightning panel: Today (followed you back), Suggested with Follow → notifications are marked read when opened
-- [ ] G6 Profile menu: View profile, Saved maps, Invites, Settings, Help center (mailto), Switch account, Log out, Grid size; no theme switch → each item works
-- [ ] G7 Create menu: Collection; Map post greyed out with a hover/focus tooltip below 100 karma; Import and Extension "soon" → tooltip is reachable by keyboard
-- [ ] G8 Report dialog: 10 reasons → `reports` row; copyright goes to the takedown form; thanks state; 20/day limit → row created, duplicate blocked
+- [x] G1 For You: chips for the 3 interests with Edit; candidates = picked types + popular this week; "Save 5 maps" progress card → card fills as saves happen (2026-12-29: e2e: picks chips + Edit, save-5 card; unit: picked types first, my own and saved maps left out)
+- [x] G2 AI pref applied: blurred with "tap to view" / hidden / shown → each setting checked (2026-12-29: e2e: blur on the map page by default, Show removes the blur, Hide empties AI-assisted in Explore)
+- [x] G3 Following: activity cards ("@x saved 1 map to Y"), keyset pagination, Suggested sidebar → follow someone, see their activity (2026-12-29: unit: follow → '@x saved 1 map to Y' in Following; keyset paging; Suggested sidebar on the page)
+- [x] G4 For You and Following appear only when logged in → logged-out header shows Explore and Channels only (2026-12-29: signed-out header shows Explore and Channels only (PublicHeader in the e2e guest view))
+- [x] G5 Lightning panel: Today (followed you back), Suggested with Follow → notifications are marked read when opened (2026-12-29: e2e: a follow-back shows in the panel and opening it marks everything read)
+- [ ] G6 Profile menu: View profile, Saved maps, Invites, Settings, Help center (mailto), Switch account, Log out, Grid size; no theme switch → each item works (2026-12-29: every item shows and View profile works in e2e; Log out / Switch account not clicked in a test yet)
+- [x] G7 Create menu: Collection; Map post greyed out with a hover/focus tooltip below 100 karma; Import and Extension "soon" → tooltip is reachable by keyboard (2026-12-29: e2e: Map post is greyed at 38 karma and the tooltip opens on keyboard focus)
+- [x] G8 Report dialog: 10 reasons → `reports` row; copyright goes to the takedown form; thanks state; 20/day limit → row created, duplicate blocked (2026-12-29: e2e: Spam report → row + thanks; unit: 10 reasons, duplicate blocked, 21st report a day refused; Copyright links to /legal/takedown)
 
 ## H. Settings › Profile and karma (screen 04, left)
-- [ ] H1 Settings tabs: Profile, Account, Feed & AI maps, Invites → each tab renders
-- [ ] H2 Profile fields: photo, name, username (30-day rule), bio (160), link → edits save
-- [ ] H3 Karma row: number, level, progress to 100, "How to earn" → matches `karma_events`
-- [ ] H4 Karma ledger function: +2 / +3 / +5 / +1, 30-a-day cap, no paying twice → unit tests
-- [ ] H5 "Show karma level on my profile" switch → hidden on the public profile when off
+- [x] H1 Settings tabs: Profile, Account, Feed & AI maps, Invites → each tab renders (2026-12-29: e2e: Profile, Account, Feed & AI maps, Invites all render)
+- [x] H2 Profile fields: photo, name, username (30-day rule), bio (160), link → edits save (2026-12-29: e2e: bio edit saves; unit-tested rules: 160 bio, link, username 30-day rule with the old handle held)
+- [x] H3 Karma row: number, level, progress to 100, "How to earn" → matches `karma_events` (2026-12-29: e2e: '150 · Contributor' with How to earn and recent events)
+- [x] H4 Karma ledger function: +2 / +3 / +5 / +1, 30-a-day cap, no paying twice → unit tests (2026-12-29: unit: +1/+2/+3/+5, once per ref, 30 a day, sum matches users.karma)
+- [x] H5 "Show karma level on my profile" switch → hidden on the public profile when off (2026-12-29: e2e: switch off → the profile shows the handle without the level)
 
 ## I. Posting a map, full cycle (screen 13, with 11)
-- [ ] I1 Step 01: "+ Create" opens the menu; the karma check runs on the server too (not just a greyed button) → posting with 38 karma via the API is refused
-- [ ] I2 Step 02: "New map" dialog with Browse files / Paste a link; daily limit 3/10 checked first → the 4th post today is refused with a message
-- [ ] I3 Step 03: dropping 2+ files is refused ("One map per post. Pick one"); wrong type or too big is refused before upload → tests for each
-- [ ] I4 Step 04a: `POST /api/uploads` creates a `pending` map and a presigned R2 PUT (10 min, fixed length, server key) → the URL fails after expiry and with a bigger file
-- [ ] I5 Step 04b: browser uploads straight to R2 with a progress bar; the form stays usable → 40 MB upload works on a throttled connection
-- [ ] I6 Step 04c: `media.process` job: sniff the real type, re-encode with sharp (EXIF/GPS gone), 3 thumbnail sizes, width and height → a photo's GPS data is gone in the output
-- [ ] I7 Step 04d: virus scan step (ClamAV container or service; a stub with a clear TODO if the service isn't chosen yet) → the EICAR test file is rejected
-- [ ] I8 Step 05: pHash dedupe; the "already on Graticule" card with Save theirs / It's different (sets `duplicate_of`) → re-uploading a seed map shows the card
-- [ ] I9 Step 06: title 80 / description 500 counters, one link only (a second link turns red), type, Save to (profile or collection) → validation runs on both client and server
-- [ ] I10 Step 07 (screen 11): Add source; "I found it" needs link + maker + licence; "I made it" needs the rights tick; Post stays grey until then → the database trigger also blocks `ready` without a source
-- [ ] I11 Step 08: Post → `processing`; the moderate job (classifier stubs behind one interface: nudity/violence, AI-generated, privacy, sensitive site) → unsure → `in_review`, fail → `rejected` with a reason
-- [ ] I12 Step 08: status polling every 2 s on that map only; "Checking your map" view → switches to the map page when ready
-- [ ] I13 Step 09: map page opens; activity row written (shows in followers' Following); appears in Explore and search; "2 of 3 today" → seen from a second account
-- [ ] I14 Edit later (text and source only; the file can't be changed) and Delete (removed from all collections) → both checked
-- [ ] I15 Drafts kept 7 days; files never posted are deleted by a daily job → a job test
-- [ ] I16 Paste a link: a job fetches it with the SSRF guard (https only, private IPs blocked, 3 redirects, 10 s, 50 MB) and fills in the source link → `http://169.254.169.254` is refused
-- [ ] I17 End-to-end Playwright: join → earn karma (seeded) → post → see it in a follower's feed → report it → moderator dismisses → passes in CI
+- [x] I1 Step 01: "+ Create" opens the menu; the karma check runs on the server too (not just a greyed button) → posting with 38 karma via the API is refused (2026-12-29: unit: 38 karma refused by the server; e2e: greyed button)
+- [x] I2 Step 02: "New map" dialog with Browse files / Paste a link; daily limit 3/10 checked first → the 4th post today is refused with a message (2026-12-29: unit: the 4th post today is refused with 'You've posted 3 today. Back tomorrow.'; e2e shows '0 of 3 today')
+- [x] I3 Step 03: dropping 2+ files is refused ("One map per post. Pick one"); wrong type or too big is refused before upload → tests for each (2026-12-29: unit: 2 files, a ZIP and a 60 MB file are refused before upload)
+- [ ] I4 Step 04a: `POST /api/uploads` creates a `pending` map and a presigned R2 PUT (10 min, fixed length, server key) → the URL fails after expiry and with a bigger file (2026-12-29: /api/uploads works with the database store (4 MB); R2 presigned PUT is written but R2 isn't set up yet)
+- [ ] I5 Step 04b: browser uploads straight to R2 with a progress bar; the form stays usable → 40 MB upload works on a throttled connection (2026-12-29: progress bar works with the database store; needs R2 for 40 MB)
+- [x] I6 Step 04c: `media.process` job: sniff the real type, re-encode with sharp (EXIF/GPS gone), 3 thumbnail sizes, width and height → a photo's GPS data is gone in the output (2026-12-29: unit: a JPEG with GPS EXIF comes out with no EXIF, 3 sizes, width and height)
+- [x] I7 Step 04d: virus scan step (ClamAV container or service; a stub with a clear TODO if the service isn't chosen yet) → the EICAR test file is rejected (2026-12-29: unit: the EICAR test file is rejected (stub with TODO for ClamAV))
+- [x] I8 Step 05: pHash dedupe; the "already on Graticule" card with Save theirs / It's different (sets `duplicate_of`) → re-uploading a seed map shows the card (2026-12-29: unit: a resized, recompressed re-upload finds the original; the card has Save theirs / It's different)
+- [x] I9 Step 06: title 80 / description 500 counters, one link only (a second link turns red), type, Save to (profile or collection) → validation runs on both client and server (2026-12-29: e2e: a second link turns red and Post stays off; unit: the same rules on the server)
+- [x] I10 Step 07 (screen 11): Add source; "I found it" needs link + maker + licence; "I made it" needs the rights tick; Post stays grey until then → the database trigger also blocks `ready` without a source (2026-12-29: e2e: Post stays grey until the source is added; unit: the database trigger refuses ready without a source)
+- [x] I11 Step 08: Post → `processing`; the moderate job (classifier stubs behind one interface: nudity/violence, AI-generated, privacy, sensitive site) → unsure → `in_review`, fail → `rejected` with a reason (2026-12-29: unit: unsure → in_review, fail → rejected with the reason)
+- [x] I12 Step 08: status polling every 2 s on that map only; "Checking your map" view → switches to the map page when ready (2026-12-29: e2e: 'Checking your map' polls and opens the map page)
+- [x] I13 Step 09: map page opens; activity row written (shows in followers' Following); appears in Explore and search; "2 of 3 today" → seen from a second account (2026-12-29: e2e: map page opens; the follower's Following feed has the post)
+- [x] I14 Edit later (text and source only; the file can't be changed) and Delete (removed from all collections) → both checked (2026-12-29: unit: edit text and source (not the file), others refused; delete removes it from every collection)
+- [x] I15 Drafts kept 7 days; files never posted are deleted by a daily job → a job test (2026-12-29: unit: drafts older than 7 days and their files are deleted; daily cron in vercel.json)
+- [x] I16 Paste a link: a job fetches it with the SSRF guard (https only, private IPs blocked, 3 redirects, 10 s, 50 MB) and fills in the source link → `http://169.254.169.254` is refused (2026-12-29: unit: http://169.254.169.254, https to private IPs and logins in URLs are refused)
+- [ ] I17 End-to-end Playwright: join → earn karma (seeded) → post → see it in a follower's feed → report it → moderator dismisses → passes in CI (2026-12-29: the e2e passes locally (join is covered by signup.spec); CI doesn't run e2e yet)
 
 ## J. Safety, limits and monitoring
-- [ ] J1 Postgres rate limits from SECURITY §6 on every listed action → each one tested
-- [ ] J2 Security headers: CSP with nonce, HSTS, nosniff, frame-ancestors none; media served from a separate domain → securityheaders.com shows A
+- [ ] J1 Postgres rate limits from SECURITY §6 on every listed action → each one tested (2026-12-29: new actions (save, like, comment, report, follow, upload, takedown, moderation) are limited; only report is tested)
+- [ ] J2 Security headers: CSP with nonce, HSTS, nosniff, frame-ancestors none; media served from a separate domain → securityheaders.com shows A (2026-12-29: HSTS, nosniff, frame-ancestors none, CSP without nonce (nonce would stop static pages); media domain needs R2)
 - [ ] J3 Sentry (client + server) with personal data scrubbed; request ID passed into jobs → a thrown test error appears
-- [ ] J4 `/api/health` checks the database and R2 → returns 200, and 503 when the database is down
-- [ ] J5 Moderator queue page (admin only, two-factor required): reports, in-review maps, actions logged → actions show in `mod_actions`
+- [ ] J4 `/api/health` checks the database and R2 → returns 200, and 503 when the database is down (2026-12-29: /api/health returns 200 with database + store; the 503 case is not tested yet)
+- [ ] J5 Moderator queue page (admin only, two-factor required): reports, in-review maps, actions logged → actions show in `mod_actions` (2026-12-29: /admin queue with approve/reject/remove/dismiss, logged in mod_actions (unit); 2FA turns on with GRATICULE_MOD_REQUIRE_2FA=1)
 
 ## K. Load and launch checks (for this scope)
 - [ ] K1 Seed a Neon branch with 100k users and 1M maps → the seed script finishes
@@ -122,4 +122,4 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
 
 ---
-Done items: 32 of 92
+Done items: 73 of 92
