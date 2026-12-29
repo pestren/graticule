@@ -41,3 +41,7 @@ Domain decided 2026-12-28 (DECISIONS D-38). Do these in order. Each needs a DNS 
 - Google consent-screen logo: `~/Desktop/graticule-logo/google-logo-120-pin.png` (120×120, white background).
 - With a logo uploaded, Google needs app verification before the app leaves Testing. Until then add sign-in testers under Google Auth Platform → Audience → Test users (max 100).
 - Production database: migrations 0002–0005 are applied to the Neon dev branch only. Apply them (0002–0005) to `main` before the first production deploy that uses sign-up.
+
+## Status (2026-12-29)
+- Done: Vercel domain graticule.pestren.com (Hostinger CNAME + `_vercel` TXT), Google Branding (links, pestren.com, pin logo; app in Testing), Clerk production as a *secondary* app on graticule.pestren.com (5 CNAMEs verified, live keys in Vercel Production), Google custom credentials in Clerk prod, webhook endpoint with 4 events, production database at migration 0005.
+- Left: Google test users / verification before leaving Testing; lawyer review of /legal; Turnstile, Sentry, R2 media domain.
