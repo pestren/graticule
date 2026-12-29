@@ -43,6 +43,13 @@
       "when": 1798534544131,
       "tag": "0005_admin_invite_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798538441795,
+      "tag": "0006_search_doc",
+      "breakpoints": true
     }
   ]
 }

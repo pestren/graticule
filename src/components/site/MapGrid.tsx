@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { cx } from "@/components/ui";
 
 export type GridMap = {
@@ -8,6 +9,9 @@ export type GridMap = {
   width: number;
   height: number;
   aiAssisted?: boolean;
+  /** Small line under the tile, e.g. "Historic · @mapguy" (storyboard 02). */
+  caption?: string;
+  year?: string;
 };
 
 /** Masonry grid using CSS columns: reading order goes down each column, which keeps keyboard order predictable. */
@@ -15,10 +19,13 @@ export function MapGrid({
   maps,
   blurAi = false,
   className,
+  after,
 }: {
   maps: GridMap[];
   blurAi?: boolean;
   className?: string;
+  /** Extra tile at the end, such as "Join to see more". */
+  after?: ReactNode;
 }) {
   return (
     <ul className={cx("columns-2 gap-5 sm:columns-3 lg:columns-4 xl:columns-5", className)}>
@@ -49,9 +56,16 @@ export function MapGrid({
                 </span>
               )}
             </Link>
+            {m.caption && (
+              <div className="flex items-center justify-between gap-2 pt-2 text-[13px] text-faint">
+                <span className="truncate">{m.caption}</span>
+                {m.year && <span className="font-mono">{m.year}</span>}
+              </div>
+            )}
           </li>
         );
       })}
+      {after && <li className="mb-5 break-inside-avoid">{after}</li>}
     </ul>
   );
 }

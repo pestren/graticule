@@ -54,14 +54,14 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 ## E. Landing and Explore (screens 01, 02)
 - [x] E1 Landing hero: the spiral (upright tiles, every type mixed, fixed), header fade/blur, reduced-motion still frame → matches the storyboard (2026-12-29: desktop + phone screenshots checked; tiles shrink on phones; live on graticule.pestren.com)
 - [x] E2 Headline types the 5 words (no cursor); the 2 overlapping maps pop in after the last letter; the search box types its example → timing checked by eye; no layout jump (2026-12-29: "map reference" typed with the pair popped and the example typing in the search box, screenshot checked)
-- [ ] E3 Search box submits to `/search?q=`; "Join for free" → sign-up → both links work (2026-12-29: Join link works; ticks when /search exists, E8)
+- [x] E3 Search box submits to `/search?q=`; "Join for free" → sign-up → both links work (2026-12-29: both work; visitors who search are asked to sign in first, since search is members-only)
 - [ ] E4 Landing is static and cached at the CDN; logged-in visitors are redirected to For You → Lighthouse performance ≥ 90 (2026-12-29: redirect for members done; Lighthouse not run yet)
-- [ ] E5 Explore: category pills (Featured + 12), "Selected by Graticule" collection cards, Trending searches, "Explore maps" masonry → renders with seed data
-- [ ] E5b Signed-out Explore: first 20 maps, then a "Join to see more" card; clicking any tile opens the Join / Log in prompt (PRODUCT_RULES "Signed-out visitors") → e2e: signed out sees exactly 20 tiles and no map page
+- [x] E5 Explore: category pills (Featured + 12), "Selected by Graticule" collection cards, Trending searches, "Explore maps" masonry → renders with seed data (2026-12-29: screenshot checked; captions "Historic · @mapguy 1961" as in the storyboard)
+- [x] E5b Signed-out Explore: first 20 maps, then a "Join to see more" card; clicking any tile opens the Join / Log in prompt (PRODUCT_RULES "Signed-out visitors") → e2e: signed out sees exactly 20 tiles and no map page (2026-12-29: e2e/explore.spec.ts passes)
 - [ ] E5c Share preview: map pages set Open Graph + X card tags (title, 1200×630 watermarked image, "on Graticule"); signed out, `/m/[slug]` shows title + small image + Log in / Join, nothing else → X Card Validator and a WhatsApp paste show the card; e2e: signed-out page has no source or description
-- [ ] E6 Category filter via `?type=` with keyset pagination (infinite scroll, 30 per page) → no duplicates across pages
-- [ ] E7 Trending searches counted per hour in `search_counts` (24 h) → a search bumps its count
-- [ ] E8 `/search`: full text + trigram, filter by type, empty state → typos still find "Sanborn"
+- [x] E6 Category filter via `?type=` with keyset pagination (infinite scroll, 30 per page) → no duplicates across pages (2026-12-29: unit test walks 74 maps over 3 pages with ties, no repeats; e2e member scrolls past 30 with no repeats)
+- [x] E7 Trending searches counted per hour in `search_counts` (24 h) → a search bumps its count (2026-12-29: unit tests + e2e search row counted)
+- [x] E8 `/search`: full text + trigram, filter by type, empty state → typos still find "Sanborn" (2026-12-29: "Sanbron" finds the Sanborn map in unit tests; "Milpitsa" finds seed maps in e2e; migration 0006 fills search_doc — dev only so far)
 
 ## F. Map page (screen 03)
 - [ ] F1 `/m/[slug]`: image, title, type, description, required Source card, posted-by card, karma level → renders a seed map

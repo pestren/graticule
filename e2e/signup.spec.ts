@@ -9,7 +9,7 @@ import { expect, test } from "@playwright/test";
 import { config } from "dotenv";
 import { eq, sql } from "drizzle-orm";
 import { getDb } from "../src/db";
-import { users } from "../src/db/schema";
+import { searchCounts, users } from "../src/db/schema";
 import { foldHandle } from "../src/lib/handles";
 import { newId } from "../src/lib/ids";
 import { createInvite } from "../src/lib/invites";
@@ -106,6 +106,25 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
       aiPref: "blur",
       onboardingStep: 6,
     });
+
+    // E6: members get infinite scroll past the first 30 maps, with no repeats
+    await page.goto("/explore");
+    const tiles = page.locator("main a[href^='/m/']");
+    await expect(tiles).toHaveCount(30);
+    await page.mouse.wheel(0, 30_000);
+    await expect.poll(() => tiles.count(), { timeout: 15_000 }).toBeGreaterThan(30);
+    const hrefs = await tiles.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+
+    // E8 + E7: search finds maps even with a typo, and the search is counted
+    await page.goto("/search?q=Milpitsa");
+    await expect(page.getByRole("heading", { name: "Maps for ‘Milpitsa’" })).toBeVisible();
+    await expect.poll(() => page.locator("main a[href^='/m/']").count()).toBeGreaterThan(0);
+    const [counted] = await db
+      .select({ n: searchCounts.n })
+      .from(searchCounts)
+      .where(eq(searchCounts.term, "milpitsa"));
+    expect(counted?.n).toBeGreaterThan(0);
 
     // D11: the new member's Invites page — the limits show and hold
     await page.goto("/settings/invites");
