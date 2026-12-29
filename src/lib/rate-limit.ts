@@ -19,6 +19,8 @@ export const LIMITS = {
   save: { max: 500, windowSec: 86400 },
   uploadStart: { max: 20, windowSec: 3600 },
   search: { max: 120, windowSec: 60 },
+  takedown: { max: 5, windowSec: 86400 },
+  modAction: { max: 600, windowSec: 3600 },
 } satisfies Record<string, Limit>;
 
 export type LimitName = keyof typeof LIMITS;

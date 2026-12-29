@@ -1,32 +1,23 @@
-import { UserButton } from "@clerk/nextjs";
-import Link from "next/link";
-import { AppHeader, SearchBox } from "@/components/site/Header";
+import { Suspense } from "react";
+import { MemberHeader } from "@/components/site/MemberHeader";
 import { ToastProvider } from "@/components/ui";
+import { requireMember } from "@/lib/viewer";
+import { SettingsNav } from "./SettingsNav";
 
-const NAV = [{ href: "/settings/invites", label: "Invites" }];
+async function Header() {
+  const me = await requireMember();
+  return <MemberHeader me={me} />;
+}
 
+/** Settings (screen 04): Profile, Account, Feed & AI maps, Invites. */
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (
     <ToastProvider>
-      <AppHeader search={<SearchBox />} actions={<UserButton />} />
-      <div className="mx-auto flex max-w-[960px] gap-10 px-6 pt-6 pb-16">
-        <nav aria-label="Settings" className="hidden w-44 shrink-0 md:block">
-          <h2 className="mb-3 text-xs font-semibold tracking-wide text-faint uppercase">
-            Settings
-          </h2>
-          <ul className="flex flex-col gap-1">
-            {NAV.map((n) => (
-              <li key={n.href}>
-                <Link
-                  href={n.href}
-                  className="block rounded-[10px] px-3 py-2 font-medium hover:bg-paper-2"
-                >
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <Suspense fallback={<div className="h-[94px]" />}>
+        <Header />
+      </Suspense>
+      <div className="mx-auto flex w-full max-w-[960px] flex-col gap-6 px-6 pt-6 pb-16 md:flex-row md:gap-10">
+        <SettingsNav />
         <main className="min-w-0 flex-1">{children}</main>
       </div>
     </ToastProvider>

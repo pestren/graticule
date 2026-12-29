@@ -1,0 +1,116 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+import { Avatar, Button, Input, Notice, Textarea, Toggle, useToast } from "@/components/ui";
+import { avatarAction, saveProfileAction } from "../actions";
+
+export function ProfileForm(p: {
+  name: string;
+  handle: string;
+  bio: string;
+  link: string;
+  avatar: string | null;
+  showLevel: boolean;
+  handleLocked: string | null;
+}) {
+  const [name, setName] = useState(p.name);
+  const [handle, setHandle] = useState(p.handle);
+  const [bio, setBio] = useState(p.bio);
+  const [link, setLink] = useState(p.link);
+  const [err, setErr] = useState("");
+  const [pending, start] = useTransition();
+  const toast = useToast();
+  const router = useRouter();
+  const file = useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-4">
+        <Avatar name={p.name || p.handle} src={p.avatar ?? undefined} size={72} />
+        <div>
+          <b className="block">Photo</b>
+          <button
+            type="button"
+            className="font-semibold underline"
+            onClick={() => file.current?.click()}
+          >
+            Change
+          </button>
+          <input
+            ref={file}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            className="sr-only"
+            aria-label="Profile photo"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              const fd = new FormData();
+              fd.set("photo", f);
+              start(async () => {
+                const r = await avatarAction(fd);
+                if (!r.ok) return setErr(r.error);
+                toast("Photo updated");
+                router.refresh();
+              });
+            }}
+          />
+        </div>
+      </div>
+      <form
+        className="flex flex-col gap-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setErr("");
+          start(async () => {
+            const r = await saveProfileAction({ displayName: name, handle, bio, linkUrl: link });
+            if (!r.ok) return setErr(r.error);
+            toast("Profile saved");
+            router.refresh();
+          });
+        }}
+      >
+        <Input label="Name" maxLength={50} value={name} onChange={(e) => setName(e.target.value)} />
+        <Input
+          label="Username"
+          hint={
+            p.handleLocked
+              ? `Can change again on ${p.handleLocked}`
+              : "You can change it once every 30 days"
+          }
+          value={handle}
+          disabled={!!p.handleLocked}
+          onChange={(e) => setHandle(e.target.value.toLowerCase())}
+        />
+        <Textarea
+          label="Bio"
+          maxLength={160}
+          value={bio}
+          onChange={(e) => setBio(e.target.value)}
+        />
+        <Input
+          label="Link"
+          placeholder="yoursite.com"
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+        />
+        {err && <Notice tone="error">{err}</Notice>}
+        <Button type="submit" disabled={pending} className="self-start">
+          Save profile
+        </Button>
+      </form>
+      <Toggle
+        label="Show karma level on my profile"
+        description="Others see your level, not the number"
+        checked={p.showLevel}
+        onChange={(v) =>
+          start(async () => {
+            const r = await saveProfileAction({ showLevel: v });
+            if (!r.ok) return setErr(r.error);
+            router.refresh();
+          })
+        }
+      />
+    </div>
+  );
+}

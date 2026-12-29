@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { cx } from "@/components/ui";
 
 export type GridMap = {
+  id?: string;
   slug: string;
   title: string;
   imageUrl: string;
@@ -28,7 +29,9 @@ export function MapGrid({
   after?: ReactNode;
 }) {
   return (
-    <ul className={cx("columns-2 gap-5 sm:columns-3 lg:columns-4 xl:columns-5", className)}>
+    <ul
+      className={cx("map-grid columns-2 gap-5 sm:columns-3 lg:columns-4 xl:columns-5", className)}
+    >
       {maps.map((m) => {
         const blurred = blurAi && m.aiAssisted;
         return (

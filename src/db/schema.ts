@@ -492,6 +492,16 @@ export const searchCounts = pgTable(
   (t) => [primaryKey({ columns: [t.term, t.hour] })],
 );
 
+/* ---------- File store used when R2 isn't configured (small files only) ---------- */
+
+export const mediaObjects = pgTable("media_objects", {
+  key: text("key").primaryKey(),
+  mime: text("mime").notNull(),
+  data: bytea("data").notNull(),
+  bytes: integer("bytes").notNull(),
+  createdAt: created(),
+});
+
 /* ---------- Webhook idempotency ---------- */
 
 export const webhookEvents = pgTable(

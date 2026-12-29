@@ -15,6 +15,10 @@ const isPublic = createRouteMatcher([
   "/sso-callback", // Google returns here
   "/legal/(.*)",
   "/api/webhooks/(.*)", // verified by signature instead
+  "/api/og/(.*)", // share card images for ready maps
+  "/api/health",
+  "/api/media/(.*)", // processed public images only; originals are never served
+  "/api/cron/(.*)", // checked against CRON_SECRET
   "/dev/(.*)", // dev previews; each page 404s in production
 ]);
 

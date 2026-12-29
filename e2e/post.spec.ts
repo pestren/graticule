@@ -1,0 +1,243 @@
+/**
+ * The member side end to end (I17 and screens 03, 09, 10, 13): log in with an email code, the
+ * greyed-out Map post under 100 karma, the map page (like, save to a new private collection,
+ * comment, report), posting a map with a source, a follower seeing it in Following, the signed-out
+ * share view, and a moderator dismissing the report.
+ * Needs .env.local with the dev database and Clerk test keys, and `npm run db:seed`.
+ */
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createClerkClient } from "@clerk/backend";
+import { setupClerkTestingToken } from "@clerk/testing/playwright";
+import { expect, test } from "@playwright/test";
+import { config } from "dotenv";
+import { and, eq } from "drizzle-orm";
+import sharp from "sharp";
+import { getDb } from "../src/db";
+import { collections, comments, follows, maps, reports, users } from "../src/db/schema";
+import { foldHandle } from "../src/lib/handles";
+import { newId } from "../src/lib/ids";
+import { act } from "../src/lib/moderation-queue";
+import { followingFeed } from "../src/lib/social";
+
+config({ path: ".env.local", quiet: true });
+
+test("member: map page, save, comment, report, post a map, follower sees it", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  test.skip(!process.env.CLERK_SECRET_KEY || !process.env.DATABASE_URL, "needs .env.local");
+  const db = getDb();
+  const [seeded] = await db
+    .select({ id: maps.id, slug: maps.slug })
+    .from(maps)
+    .where(eq(maps.status, "ready"))
+    .limit(1);
+  test.skip(!seeded, "run npm run db:seed first");
+
+  const stamp = Date.now() % 1_000_000;
+  const email = `poster${stamp}+clerk_test@example.com`;
+  const handle = `poster${stamp}`;
+  const clerkApi = createClerkClient({ secretKey: process.env.CLERK_SECRET_KEY! });
+  const cu = await clerkApi.users.createUser({
+    emailAddress: [email],
+    skipPasswordRequirement: true,
+  });
+  const meId = newId();
+  await db.insert(users).values({
+    id: meId,
+    clerkUserId: cu.id,
+    email,
+    handle,
+    handleFold: foldHandle(handle),
+    onboardingStep: 6,
+    interests: ["historic", "orbit", "3d"],
+    karma: 38,
+  });
+  const followerId = newId();
+  await db.insert(users).values({
+    id: followerId,
+    clerkUserId: `e2e_f_${stamp}`,
+    handle: `fan${stamp}`,
+    onboardingStep: 6,
+  });
+  await db.insert(follows).values({ followerId, followeeId: meId });
+  const dir = mkdtempSync(join(tmpdir(), "graticule-e2e-"));
+
+  try {
+    // log in with an email code (no password anywhere)
+    await setupClerkTestingToken({ page });
+    await page.goto("/sign-in");
+    await page.getByRole("button", { name: "Continue with email" }).click();
+    await page.getByLabel("Email").fill(email);
+    await page.getByRole("button", { name: "Email me a code" }).click();
+    await page.getByLabel("Code").fill("424242");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.waitForURL(/\/home/, { timeout: 30_000 });
+
+    // G1: For You shows the picks and the save-5 card
+    await expect(page.getByText("Based on your picks:")).toBeVisible();
+    await expect(page.getByTestId("save-goal")).toContainText("0 of 5 saved");
+
+    // G7: below 100 karma, Map post is greyed out and its tooltip is reachable by keyboard
+    await page.getByRole("button", { name: "Create" }).click();
+    const post = page.getByRole("menuitem", { name: /Map post/ });
+    await expect(post).toHaveAttribute("aria-disabled", "true");
+    await post.focus();
+    await expect(page.getByRole("tooltip")).toContainText("Not enough karma to post yet");
+    await page.keyboard.press("Escape");
+
+    // F1: a seeded map page with its required source card
+    await page.goto(`/m/${seeded.slug}`);
+    await expect(page.getByRole("heading", { level: 2, name: "Source" })).toBeVisible();
+    await expect(page.getByText("Creator")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Similar maps" })).toBeVisible();
+    await expect(page.locator("#similar a[href^='/m/']")).toHaveCount(12);
+
+    // F2: like, then save into a new private collection
+    await page.getByRole("button", { name: "Like" }).click();
+    await expect(page.getByRole("button", { name: "Unlike" })).toBeVisible();
+    await page.getByRole("button", { name: /^Profile/ }).click();
+    await page.getByRole("menuitem", { name: "+ New collection" }).click();
+    await page.getByLabel("Name").fill("Secret sheets");
+    await page.getByRole("switch", { name: /Make private/ }).click();
+    await page.getByRole("button", { name: "Create and save" }).click();
+    await expect(page.getByText("Saved to Secret sheets")).toBeVisible();
+    const [col] = await db
+      .select()
+      .from(collections)
+      .where(and(eq(collections.ownerId, meId), eq(collections.name, "Secret sheets")));
+    expect(col.visibility).toBe("private");
+    expect(col.itemCount).toBe(1);
+
+    // F3: a comment with HTML stays text; its link is nofollow ugc
+    const xss = `<b>bold</b><script>alert(1)</script> source https://example.com/sheet`;
+    await page.getByPlaceholder("Add a comment").fill(xss);
+    await page.getByRole("button", { name: "Comment", exact: true }).click();
+    const body = page.getByTestId("comment-body").last();
+    await expect(body).toContainText("<b>bold</b><script>alert(1)</script>");
+    await expect(body.getByRole("link")).toHaveAttribute("rel", "nofollow ugc noopener");
+    expect((await db.select().from(comments).where(eq(comments.authorId, meId))).length).toBe(1);
+
+    // G8: report with a reason; thanks state; a row is stored once
+    await page.getByRole("button", { name: "More" }).click();
+    await page.getByRole("menuitem", { name: /Report/ }).click();
+    await page.getByRole("radio", { name: /Spam/ }).check();
+    await page.getByRole("button", { name: "Send report" }).click();
+    await expect(page.getByText("Thanks, we'll take a look")).toBeVisible();
+    await page.getByRole("button", { name: "Done" }).click();
+    const [rep] = await db.select().from(reports).where(eq(reports.reporterId, meId));
+    expect(rep.reason).toBe("spam");
+
+    // I1–I13: with 150 karma, post a map end to end
+    await db.update(users).set({ karma: 150, level: "contributor" }).where(eq(users.id, meId));
+    await page.goto("/new");
+    await expect(page.getByRole("heading", { name: "New map" })).toBeVisible();
+    await expect(page.getByText("0 of 3 today")).toBeVisible();
+    const file = join(dir, "test-sheet.jpg");
+    writeFileSync(
+      file,
+      await sharp({
+        create: {
+          width: 900,
+          height: 700,
+          channels: 3,
+          background: { r: 200, g: (stamp % 200) + 20, b: 120 },
+        },
+      })
+        .composite([
+          {
+            input: Buffer.from(
+              `<svg width="900" height="700"><text x="60" y="360" font-size="90">${stamp}</text><rect x="100" y="100" width="${200 + (stamp % 300)}" height="80"/></svg>`,
+            ),
+          },
+        ])
+        .jpeg()
+        .toBuffer(),
+    );
+    await page.getByTestId("file-input").setInputFiles(file);
+    await expect(page.getByLabel("Title")).toHaveValue("test sheet");
+    const title = `E2E sheet ${stamp}`;
+    await page.getByLabel("Title").fill(title);
+    await page.getByLabel("Description").fill("one https://a.example and two https://b.example");
+    await expect(page.getByText("One link per post.")).toBeVisible();
+    await page.getByLabel("Description").fill("A test sheet posted by the end-to-end test.");
+    await page.getByRole("button", { name: "Historic", exact: true }).click();
+    const postBtn = page.getByRole("button", { name: /^Post/ });
+    await expect(postBtn).toBeDisabled();
+    await page.getByRole("button", { name: /Add source/ }).click();
+    await page.getByRole("radio", { name: "I made it" }).click();
+    await expect(
+      page.getByRole("dialog").getByRole("button", { name: "Add source" }),
+    ).toBeDisabled();
+    await page.getByRole("checkbox").check();
+    await page.getByRole("dialog").getByRole("button", { name: "Add source" }).click();
+    await expect(postBtn).toBeEnabled({ timeout: 30_000 });
+    await expect(postBtn).toHaveText("Post");
+    await postBtn.click();
+    await page.waitForURL(/\/m\/e2e-sheet-/, { timeout: 30_000 });
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    await expect(page.getByText("Made by the poster")).toBeVisible();
+    const [mine] = await db.select().from(maps).where(eq(maps.title, title));
+    expect(mine.status).toBe("ready");
+    const imgOk = await page.request.get(`/api/media/${mine.mediaKey}`);
+    expect(imgOk.status()).toBe(200);
+    expect(imgOk.headers()["content-type"]).toBe("image/jpeg");
+    expect((await page.request.get(`/api/media/${mine.originalKey}`)).status()).toBe(404); // originals never served
+
+    // I13: the follower's Following feed shows the post
+    const feed = await followingFeed(db, followerId);
+    expect(feed.items.some((a) => a.verb === "posted" && a.maps[0]?.slug === mine.slug)).toBe(true);
+
+    // E5c: signed out, the map page is title + small image + Join only
+    const guest = await browser.newContext();
+    const g = await guest.newPage();
+    await g.goto(`/m/${mine.slug}`);
+    await expect(g.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    await expect(g.getByRole("link", { name: "Join Graticule" })).toBeVisible();
+    await expect(g.getByRole("heading", { name: "Source" })).toHaveCount(0);
+    await expect(g.getByText("Creator")).toHaveCount(0);
+    await expect(g.getByText("A test sheet posted")).toHaveCount(0);
+    await expect(g.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      new RegExp(`/api/og/${mine.slug}$`),
+    );
+    expect((await g.request.get(`/api/og/${mine.slug}`)).headers()["content-type"]).toBe(
+      "image/png",
+    );
+    // F6: the private collection is a 404 to anyone else
+    await g.goto(`/c/${col.slug}`);
+    await expect(g).not.toHaveURL(new RegExp(`/c/${col.slug}$`)); // signed out → sent to sign in
+    await guest.close();
+
+    // J5: a moderator dismisses the report; it's logged
+    const [mod] = await db.select().from(users).where(eq(users.role, "admin")).limit(1);
+    if (mod) {
+      await act(db, mod, "dismiss", { type: "map", id: seeded.id });
+      const [after] = await db.select().from(reports).where(eq(reports.id, rep.id));
+      expect(after.status).toBe("dismissed");
+    }
+
+    // G6: profile menu items
+    await page.getByRole("button", { name: "Your menu" }).click();
+    for (const item of [
+      "View profile",
+      "All saved maps",
+      "Invites",
+      "Settings",
+      "Help center",
+      "Switch account",
+      "Log out",
+    ])
+      await expect(page.getByRole("menuitem", { name: new RegExp(item) })).toBeVisible();
+    await page.getByRole("menuitem", { name: "View profile" }).click();
+    await page.waitForURL(new RegExp(`/u/${handle}$`));
+    await expect(page.getByRole("link", { name: "Maps 1" })).toBeVisible();
+    await expect(page.locator("main a[href^='/m/']:visible")).toHaveCount(1);
+  } finally {
+    await db.delete(follows).where(eq(follows.followerId, followerId));
+    await clerkApi.users.deleteUser(cu.id).catch(() => {});
+  }
+});

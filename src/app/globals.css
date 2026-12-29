@@ -95,3 +95,13 @@ body {
 .legal th {
   font-weight: 600;
 }
+
+/* Grid size from the profile menu (S / M / L), stored in localStorage and set on <html data-grid>. */
+@media (min-width: 1024px) {
+  html[data-grid="S"] .map-grid:not(.\!columns-1) {
+    columns: 6;
+  }
+  html[data-grid="L"] .map-grid:not(.\!columns-1) {
+    columns: 3;
+  }
+}
