@@ -36,6 +36,13 @@
       "when": 1798476481861,
       "tag": "0004_user_avatar_email",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798534544131,
+      "tag": "0005_admin_invite_limits",
+      "breakpoints": true
     }
   ]
 }

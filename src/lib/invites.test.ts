@@ -127,4 +127,11 @@ describe("redeeming", () => {
       code: "invite_self",
     });
   });
+
+  it("admins have no invite limits", async () => {
+    await db.execute(sql`update users set role = 'admin' where id = ${A}`);
+    for (let i = 0; i < 7; i++) await createInvite(db, A, SECRET);
+    await db.execute(sql`update users set role = 'member' where id = ${A}`);
+    await expect(createInvite(db, A, SECRET)).rejects.toMatchObject({ code: "invite_limit_daily" });
+  });
 });

@@ -40,4 +40,4 @@ Domain decided 2026-12-28 (DECISIONS D-38). Do these in order. Each needs a DNS 
 - Logo: the red hand-painted pin. Repo copies: `public/brand/pin-512.png` (upload this to Clerk → Customization → Branding, in both Development and Production), `pin-96.png` (header), `src/app/icon.png` (favicon), `src/app/apple-icon.png`.
 - Google consent-screen logo: `~/Desktop/graticule-logo/google-logo-120-pin.png` (120×120, white background).
 - With a logo uploaded, Google needs app verification before the app leaves Testing. Until then add sign-in testers under Google Auth Platform → Audience → Test users (max 100).
-- Production database: migrations 0002–0004 are applied to the Neon dev branch only. Apply them to `main` before the first production deploy that uses sign-up.
+- Production database: migrations 0002–0005 are applied to the Neon dev branch only. Apply them (0002–0005) to `main` before the first production deploy that uses sign-up.

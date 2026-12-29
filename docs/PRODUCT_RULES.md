@@ -22,6 +22,7 @@
 
 ## Invites
 - Each person has 25 invites for life, at most 5 a day, and at most 12 in their first 7 days.
+- Admins (the founder) have no invite limits (2026-12-29).
 - Codes expire after 14 days, work once, and can be revoked.
 - If an invitee is banned for spam within 30 days, the inviter loses that invite.
 

@@ -32,8 +32,10 @@ async function Invites() {
   const db = getDb();
   const [stats, rows] = await Promise.all([inviteStats(db, me.id), listInvites(db, me.id)]);
 
-  const blocked =
-    stats.left === 0
+  const isAdmin = me.role === "admin"; // no invite limits (migration 0005)
+  const blocked = isAdmin
+    ? undefined
+    : stats.left === 0
       ? "You've used all 25 invites."
       : stats.today >= INVITE_LIMITS.daily
         ? "You've made 5 invites today. Try again tomorrow."
@@ -47,9 +49,11 @@ async function Invites() {
         <h2 className="text-xs font-semibold tracking-wide text-faint uppercase">Your invites</h2>
         <p className="mt-2 mb-5">
           <span className="text-[40px] leading-none font-bold" data-testid="invites-left">
-            {stats.left}
+            {isAdmin ? "Unlimited" : stats.left}
           </span>{" "}
-          <span className="text-muted">of {INVITE_LIMITS.lifetime} left, for good</span>
+          <span className="text-muted">
+            {isAdmin ? "invites (admin)" : `of ${INVITE_LIMITS.lifetime} left, for good`}
+          </span>
         </p>
         <div className="mb-5 grid grid-cols-2 gap-3">
           <Stat label="Today" value={`${stats.today} / ${INVITE_LIMITS.daily}`} />
