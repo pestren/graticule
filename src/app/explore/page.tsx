@@ -1,9 +1,9 @@
-import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { Suspense } from "react";
 import { JoinGate, JoinMoreCard } from "@/components/explore/JoinGate";
 import { MoreMaps } from "@/components/explore/MoreMaps";
-import { AppHeader, PublicHeader, SearchBox } from "@/components/site/Header";
+import { PublicHeader } from "@/components/site/Header";
+import { MemberHeader } from "@/components/site/MemberHeader";
 import { MapGrid } from "@/components/site/MapGrid";
 import { cx } from "@/components/ui";
 import { getDb } from "@/db";
@@ -143,11 +143,7 @@ async function Explore({ searchParams }: Props) {
 
   return (
     <>
-      {member ? (
-        <AppHeader active="explore" search={<SearchBox />} actions={<UserButton />} />
-      ) : (
-        <PublicHeader active="explore" />
-      )}
+      {member ? <MemberHeader me={viewer!} active="explore" /> : <PublicHeader active="explore" />}
       {body}
     </>
   );

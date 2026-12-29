@@ -19,7 +19,7 @@ export function CreateMenu({ canPost, karma }: { canPost: boolean; karma: number
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-5 font-semibold text-white hover:bg-ink-2"
+        className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-4 font-semibold text-white hover:bg-ink-2 md:h-12 md:px-5"
       >
         <span aria-hidden="true" className="text-xl leading-none">
           +

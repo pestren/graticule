@@ -29,7 +29,7 @@ async function Feed({ searchParams }: { searchParams: Promise<{ after?: string }
   return (
     <ToastProvider>
       <MemberHeader me={me} active="following" />
-      <main className="mx-auto grid max-w-[1200px] gap-10 px-6 pb-16 md:px-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <main className="mx-auto w-full grid max-w-[1200px] gap-10 px-6 pb-16 md:px-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section aria-label="Activity" className="flex flex-col gap-8">
           {feed.items.length === 0 && (
             <div className="rounded-[20px] bg-paper p-8">

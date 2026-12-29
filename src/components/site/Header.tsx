@@ -19,7 +19,7 @@ function NavLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cx(
-        "text-[17px] font-medium no-underline",
+        "text-[16px] font-medium whitespace-nowrap no-underline md:text-[17px]",
         active ? "text-ink" : "text-faint hover:text-ink",
       )}
     >
@@ -82,11 +82,16 @@ export function AppHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="relative z-40 flex flex-wrap items-center gap-6 px-6 py-5 md:px-8">
-      <nav aria-label="Main" className="flex items-center gap-6">
-        <Link href="/home" aria-label="Graticule home" className="text-ink">
-          <Logo />
-        </Link>
+    // Phones: logo + buttons on the first row, the tabs (scrolling sideways if needed) on the
+    // second, search on the third. From laptop width (1024) up it's one row as in the storyboard.
+    <header className="relative z-40 flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 md:px-8 lg:py-5">
+      <Link href="/home" aria-label="Graticule home" className="order-1 shrink-0 text-ink">
+        <Logo />
+      </Link>
+      <nav
+        aria-label="Main"
+        className="no-scrollbar order-3 -mx-4 flex w-[calc(100%+2rem)] items-center gap-5 overflow-x-auto px-4 md:-mx-8 md:w-[calc(100%+4rem)] md:px-8 lg:order-2 lg:mx-0 lg:w-auto lg:gap-6 lg:overflow-visible lg:px-0"
+      >
         <NavLink href="/home" active={active === "for-you"}>
           For You
         </NavLink>
@@ -100,8 +105,10 @@ export function AppHeader({
           Channels
         </NavLink>
       </nav>
-      <div className="min-w-[260px] flex-1">{search}</div>
-      <div className="flex items-center gap-3">{actions}</div>
+      <div className="order-4 w-full lg:order-3 lg:w-auto lg:min-w-[260px] lg:flex-1">{search}</div>
+      <div className="order-2 ml-auto flex items-center gap-2 lg:order-4 lg:ml-0 lg:gap-3">
+        {actions}
+      </div>
     </header>
   );
 }

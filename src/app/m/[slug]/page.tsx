@@ -62,7 +62,7 @@ function Teaser({ title, imageUrl }: { title: string; imageUrl: string }) {
   return (
     <>
       <PublicHeader />
-      <main className="mx-auto flex max-w-[520px] flex-col items-center gap-6 px-6 pt-10 pb-20 text-center">
+      <main className="mx-auto w-full flex max-w-[520px] flex-col items-center gap-6 px-6 pt-10 pb-20 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imageUrl}
@@ -120,7 +120,7 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <ToastProvider>
       <MemberHeader me={viewer} />
-      <main className="mx-auto max-w-[1240px] px-6 pb-20 md:px-8">
+      <main className="mx-auto w-full max-w-[1240px] px-4 pb-20 md:px-8">
         {map.status !== "ready" && (
           <p className="mb-4 rounded-2xl bg-pink px-4 py-3 text-sm text-pink-ink">
             {map.status === "in_review"
@@ -130,7 +130,7 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
                 : "Still checking this map. Only you can see it."}
           </p>
         )}
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,1fr)]">
+        <div className="grid grid-cols-1 gap-10 *:min-w-0 lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,1fr)]">
           <figure className="relative self-start overflow-hidden rounded-[6px] bg-paper">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -148,7 +148,7 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
             )}
           </figure>
 
-          <section className="flex flex-col gap-6">
+          <section className="flex min-w-0 flex-col gap-6 break-words">
             <MapActions
               mapId={map.id}
               slug={map.slug}
@@ -198,7 +198,7 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
                 Source
               </h2>
               {source ? (
-                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[15px]">
+                <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[15px]">
                   <dt className="text-faint">Origin</dt>
                   <dd>
                     {source.origin === "found" ? "Found it · not my work" : "Made by the poster"}

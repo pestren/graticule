@@ -105,3 +105,11 @@ body {
     columns: 3;
   }
 }
+
+/* sideways tab rows on phones scroll without a visible bar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

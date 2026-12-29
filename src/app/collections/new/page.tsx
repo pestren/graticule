@@ -11,7 +11,7 @@ async function Body() {
   return (
     <ToastProvider>
       <MemberHeader me={me} />
-      <main className="mx-auto w-full max-w-[520px] px-6 pt-4 pb-16">
+      <main className="mx-auto w-full w-full max-w-[520px] px-6 pt-4 pb-16">
         <h1 className="mb-6 text-[30px] font-bold tracking-[-0.02em]">New collection</h1>
         <NewCollection />
       </main>

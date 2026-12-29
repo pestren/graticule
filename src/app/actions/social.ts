@@ -92,6 +92,7 @@ export async function createCollectionAction(input: {
 export async function commentAction(mapId: string, slug: string, body: string) {
   return run(async () => {
     const v = await member();
+    await enforce(getDb(), "commentBurst", v.id);
     await enforce(getDb(), "comment", v.id);
     await addComment(getDb(), v.id, mapId, body);
     await streak(v.id);

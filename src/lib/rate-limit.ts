@@ -11,12 +11,14 @@ export type Limit = { max: number; windowSec: number };
 export const LIMITS = {
   inviteRedeemIp: { max: 5, windowSec: 600 },
   inviteRedeemUser: { max: 5, windowSec: 600 },
-  inviteCreate: { max: 5, windowSec: 86400 },
+  inviteCreate: { max: 10, windowSec: 60 }, // per minute; the 25/5/12 rules live in the database
   handleCheck: { max: 60, windowSec: 60 },
   report: { max: 20, windowSec: 86400 },
   comment: { max: 30, windowSec: 3600 },
+  commentBurst: { max: 5, windowSec: 60 },
   follow: { max: 200, windowSec: 86400 },
-  save: { max: 500, windowSec: 86400 },
+  save: { max: 300, windowSec: 3600 },
+  linkFetch: { max: 20, windowSec: 3600 },
   uploadStart: { max: 20, windowSec: 3600 },
   search: { max: 120, windowSec: 60 },
   takedown: { max: 5, windowSec: 86400 },

@@ -32,7 +32,7 @@ async function Body() {
   return (
     <ToastProvider>
       <MemberHeader me={me} />
-      <main className="mx-auto w-full max-w-[960px] px-6 pb-20">
+      <main className="mx-auto w-full w-full max-w-[960px] px-6 pb-20">
         <h1 className="mb-8 text-[30px] font-bold tracking-[-0.02em]">Moderation</h1>
         <section className="mb-12" aria-labelledby="held-h">
           <h2 id="held-h" className="mb-4 text-xl font-bold">

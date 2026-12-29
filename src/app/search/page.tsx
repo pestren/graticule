@@ -5,6 +5,7 @@ import { AppHeader, SearchBox } from "@/components/site/Header";
 import { MapGrid } from "@/components/site/MapGrid";
 import { cx } from "@/components/ui";
 import { getDb } from "@/db";
+import { hit } from "@/lib/rate-limit";
 import { countSearch, searchMaps, trendingSearches } from "@/lib/explore";
 import { MAP_TYPES, MAP_TYPE_LABELS, isMapType } from "@/lib/map-types";
 import { requireMember } from "@/lib/viewer";
@@ -29,6 +30,14 @@ async function Results({ searchParams }: Props) {
   const type = sp.type && isMapType(sp.type) ? sp.type : undefined;
   const page = Math.max(0, Number.parseInt(sp.page ?? "0", 10) || 0);
   const db = getDb();
+  if (q.trim() && !(await hit(db, "search", viewer.id)).allowed)
+    return (
+      <main className="px-6 py-10 md:px-8">
+        <p className="text-muted">
+          You&apos;re searching very fast. Please wait a minute and try again.
+        </p>
+      </main>
+    );
   if (q.trim() && page === 0) await countSearch(db, q).catch(() => {});
   const [res, trending] = await Promise.all([
     searchMaps(db, { q, type, page }),

@@ -21,7 +21,7 @@ export const metadata = { title: "Tokens" };
 export default function TokensPage() {
   if (process.env.VERCEL_ENV === "production") notFound();
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-10 p-10">
+    <main className="mx-auto w-full flex max-w-5xl flex-col gap-10 p-10">
       <h1 className="text-4xl font-extrabold tracking-tight">Design tokens</h1>
       <section className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4">
         {colors.map(([name, hex]) => (

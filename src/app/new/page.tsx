@@ -27,7 +27,7 @@ async function Body() {
   return (
     <ToastProvider>
       <MemberHeader me={me} />
-      <main className="mx-auto w-full max-w-[1040px] px-6 pt-2 pb-16">
+      <main className="mx-auto w-full w-full max-w-[1040px] px-6 pt-2 pb-16">
         <div className="mb-6 flex items-baseline justify-between gap-4">
           <h1 className="text-[30px] font-bold tracking-[-0.02em]">New map</h1>
           {limit !== null && limit > 0 && (

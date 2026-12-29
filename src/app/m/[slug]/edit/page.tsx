@@ -17,7 +17,7 @@ async function Body({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <ToastProvider>
       <MemberHeader me={me} />
-      <main className="mx-auto w-full max-w-[560px] px-6 pt-2 pb-16">
+      <main className="mx-auto w-full w-full max-w-[560px] px-6 pt-2 pb-16">
         <h1 className="mb-2 text-[30px] font-bold tracking-[-0.02em]">Edit map</h1>
         <p className="mb-6 text-muted">
           You can change the words and the source. The file itself can&apos;t be replaced.

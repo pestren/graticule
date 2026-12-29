@@ -13,6 +13,7 @@ export async function POST(req: Request) {
       file?: { name: string; size: number; type: string };
       count?: number;
     };
+    if (body.link) await enforce(db, "linkFetch", me.id);
     if (body.link) return startFromLink(db, me, String(body.link));
     if (!body.file) return Response.json({ error: "Pick a file." }, { status: 400 });
     return startUpload(db, me, { ...body.file, count: body.count });

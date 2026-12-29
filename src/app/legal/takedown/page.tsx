@@ -15,7 +15,7 @@ export default function Page(props: PageProps<"/legal/takedown">) {
   return (
     <>
       <PublicHeader />
-      <main className="mx-auto w-full max-w-[640px] px-6 pt-6 pb-20">
+      <main className="mx-auto w-full w-full max-w-[640px] px-6 pt-6 pb-20">
         <h1 className="text-[34px] font-bold tracking-[-0.02em]">Copyright takedown</h1>
         <p className="mt-2 mb-8 text-muted">
           If a map on Graticule uses your work without permission, tell us here. See our{" "}

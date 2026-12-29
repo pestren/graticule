@@ -168,13 +168,14 @@ export const maps = pgTable(
       sql`coalesce(array_length(regexp_split_to_array(${t.description}, 'https?://'), 1), 1) <= 2`,
     ),
     check("maps_ai_label", sql`${t.aiLabel} in ('none','assisted')`),
-    index("maps_owner_created").on(t.ownerId, t.createdAt.desc()),
+    index("maps_owner_created").on(t.ownerId, t.createdAt.desc().nullsFirst()),
+    // Explore pages by (created_at, id) newest first, so the index carries both (keyset paging)
     index("maps_type_created_ready")
-      .on(t.type, t.createdAt.desc())
-      .where(sql`${t.status} = 'ready'`),
+      .on(t.type, t.createdAt.desc().nullsFirst(), t.id.desc().nullsFirst())
+      .where(sql`${t.status} = 'ready' and ${t.deletedAt} is null`),
     index("maps_created_ready")
-      .on(t.createdAt.desc())
-      .where(sql`${t.status} = 'ready'`),
+      .on(t.createdAt.desc().nullsFirst(), t.id.desc().nullsFirst())
+      .where(sql`${t.status} = 'ready' and ${t.deletedAt} is null`),
     index("maps_search").using("gin", t.searchDoc),
     index("maps_title_trgm").using("gin", sql`${t.title} gin_trgm_ops`),
     index("maps_embedding").using("hnsw", t.embedding.op("vector_cosine_ops")),
@@ -236,7 +237,7 @@ export const collections = pgTable(
   (t) => [
     check("collections_visibility", sql`${t.visibility} in ('public','private')`),
     check("collections_name_len", sql`char_length(${t.name}) between 1 and 60`),
-    index("collections_owner").on(t.ownerId, t.createdAt.desc()),
+    index("collections_owner").on(t.ownerId, t.createdAt.desc().nullsFirst()),
     uniqueIndex("collections_one_profile")
       .on(t.ownerId)
       .where(sql`${t.isProfile}`),
@@ -274,8 +275,8 @@ export const saves = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.collectionId, t.mapId] }),
-    index("saves_map_created").on(t.mapId, t.createdAt.desc()),
-    index("saves_user_created").on(t.userId, t.createdAt.desc()),
+    index("saves_map_created").on(t.mapId, t.createdAt.desc().nullsFirst()),
+    index("saves_user_created").on(t.userId, t.createdAt.desc().nullsFirst()),
   ],
 );
 
@@ -311,7 +312,7 @@ export const activity = pgTable(
     collectionId: uuid("collection_id").references(() => collections.id, { onDelete: "cascade" }),
     createdAt: created(),
   },
-  (t) => [index("activity_actor_created").on(t.actorId, t.createdAt.desc())],
+  (t) => [index("activity_actor_created").on(t.actorId, t.createdAt.desc().nullsFirst())],
 );
 
 export const notifications = pgTable(
@@ -327,7 +328,7 @@ export const notifications = pgTable(
     readAt: timestamp("read_at", { withTimezone: true }),
     createdAt: created(),
   },
-  (t) => [index("notifications_user_created").on(t.userId, t.createdAt.desc())],
+  (t) => [index("notifications_user_created").on(t.userId, t.createdAt.desc().nullsFirst())],
 );
 
 export const likes = pgTable(
@@ -459,7 +460,7 @@ export const auditLog = pgTable(
     meta: jsonb("meta"),
     createdAt: created(),
   },
-  (t) => [index("audit_actor_created").on(t.actorId, t.createdAt.desc())],
+  (t) => [index("audit_actor_created").on(t.actorId, t.createdAt.desc().nullsFirst())],
 );
 
 /* ---------- What a cache server would hold (no Redis, DECISIONS D-22) ---------- */
