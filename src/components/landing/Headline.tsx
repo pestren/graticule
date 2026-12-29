@@ -70,11 +70,11 @@ export function Headline({ sets }: { sets: HeadlineSet[] }) {
   const word = still ? S.word : S.word.slice(0, w);
   return (
     <>
-      <h1 className="m-0 text-[44px] leading-[1.04] font-extrabold tracking-[-0.045em] sm:text-[64px] lg:text-[84px]">
+      <h1 className="m-0 min-h-[3.2em] text-[44px] sm:min-h-0 leading-[1.04] font-extrabold tracking-[-0.045em] sm:text-[64px] lg:text-[84px]">
         Find your next
         <br />
         <span
-          className="inline-flex min-h-[1.1em] items-center gap-4 transition-[opacity,filter] duration-300 motion-reduce:transition-none sm:gap-[22px]"
+          className="inline-flex min-h-[56px] items-center gap-4 sm:min-h-[88px] transition-[opacity,filter] duration-300 motion-reduce:transition-none sm:gap-[22px]"
           style={{ opacity: out ? 0 : 1, filter: out ? "blur(10px)" : "none" }}
         >
           <span className="sr-only">{S.word}</span>

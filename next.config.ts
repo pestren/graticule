@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' data: blob: https://img.clerk.com https://*.googleusercontent.com ${media}`.trim(),
       "font-src 'self' data:",
-      `connect-src 'self' ${clerk} https://*.r2.cloudflarestorage.com`,
+      `connect-src 'self' ${clerk} https://*.r2.cloudflarestorage.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io`,
       `frame-src ${clerk}`,
       "worker-src 'self' blob:",
       "frame-ancestors 'none'",

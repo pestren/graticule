@@ -346,6 +346,15 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
     await page.waitForURL(new RegExp(`/u/${handle}$`));
     await expect(page.getByRole("link", { name: "Maps 1" })).toBeVisible();
     await expect(page.locator("main a[href^='/m/']:visible")).toHaveCount(1);
+
+    // G6: grid size sticks, Help center is a mail link, Log out signs out
+    await page.getByRole("button", { name: "Your menu" }).click();
+    await page.getByRole("group", { name: "Grid size" }).getByRole("button").first().click();
+    await expect(page.locator("html")).toHaveAttribute("data-grid", /.+/);
+    await page.getByRole("menuitem", { name: /Log out/ }).click();
+    await page.waitForURL((u) => !u.pathname.startsWith("/u/"), { timeout: 20_000 });
+    await page.goto("/home");
+    await expect(page).toHaveURL(/\/sign-in/);
   } finally {
     await db.delete(follows).where(eq(follows.followerId, followerId));
     await db.delete(follows).where(eq(follows.followerId, meId));

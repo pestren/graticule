@@ -7,10 +7,34 @@ import { SiteFooter } from "@/components/site/Footer";
 /** Static landing (E1–E4). Signed-in visitors are sent to For You by proxy.ts before this renders. */
 const seed = (p: string, n: number) => `/seed/${p}_${String(n).padStart(2, "0")}.jpg`;
 
-// one fixed mix of every type; it never changes while the headline cycles
-const POOL = Array.from({ length: 40 }, (_, k) =>
+// one fixed mix of every type (all 12); it never changes while the headline cycles.
+// Tiles are at most ~160px, so they load a 256px copy from the image optimizer, not the original.
+const small = (src: string) => `/_next/image?url=${encodeURIComponent(src)}&w=256&q=75`;
+const EXTRA = [
+  "3d_00",
+  "ai_00",
+  "animal_00",
+  "art_00",
+  "farm_00",
+  "illu_01",
+  "niche_00",
+  "state_00",
+  "3d_01",
+  "ai_01",
+  "animal_01",
+  "art_01",
+  "farm_01",
+  "illu_02",
+  "niche_01",
+  "state_01",
+].map((f) => `/seed/${f}.jpg`);
+const CORE = Array.from({ length: 36 }, (_, k) =>
   seed(["hist", "orbit", "planet", "ref"][k % 4], Math.floor(k / 4) % 10),
 );
+// interleave so every stretch of the spiral shows a mix
+const POOL = CORE.flatMap((c, k) =>
+  k % 2 === 1 && EXTRA[(k - 1) / 2] ? [c, EXTRA[(k - 1) / 2]] : [c],
+).map(small);
 
 const SETS: HeadlineSet[] = [
   {

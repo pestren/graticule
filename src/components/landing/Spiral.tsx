@@ -52,21 +52,43 @@ export function Spiral({ images }: { images: string[] }) {
     let raf = 0;
     let last = 0;
 
+    // Each tile has a fixed box (its size at the outer edge) and moves with transform + opacity
+    // only, which the GPU composites: no layout or repaint per frame. Blur and shadow change in
+    // a few steps, so they repaint rarely.
+    const base = tiles.map((_, k) => SHAPES[k % SHAPES.length]);
+    let sized = 0;
+    const blurStep = new Array<number>(N).fill(-1);
     const paint = (t: number) => {
       const heroH = el.clientHeight || 900;
-      const scale = Math.max(0.5, Math.min(1, (el.clientWidth || 1440) / 1200)); // smaller tiles on phones
+      const W = el.clientWidth || 1440;
+      const scale = Math.max(0.5, Math.min(1, W / 1200)); // smaller tiles on phones
+      const full = 124 * scale;
+      if (sized !== full) {
+        sized = full;
+        tiles.forEach((img, k) => {
+          const s = img.style;
+          s.width = `${Math.round(full * base[k][0])}px`;
+          s.height = `${Math.round(full * base[k][1])}px`;
+          s.borderRadius = `${Math.round(full * Math.min(base[k][0], base[k][1]) * 0.08)}px`;
+          s.left = "0";
+          s.top = "0";
+          s.transformOrigin = "0 0";
+        });
+      }
       tiles.forEach((img, k) => {
         const p = layout(k, t, heroH, scale);
         const s = img.style;
-        s.left = `calc(${p.x.toFixed(2)}% - ${p.w / 2}px)`;
-        s.top = `${Math.round(p.y - p.h / 2)}px`;
-        s.width = `${p.w}px`;
-        s.height = `${p.h}px`;
-        s.borderRadius = `${Math.round(Math.min(p.w, p.h) * 0.08)}px`;
+        const f = p.w / Math.round(full * base[k][0]);
+        const x = (p.x / 100) * W - p.w / 2;
+        s.transform = `translate3d(${x.toFixed(1)}px, ${(p.y - p.h / 2).toFixed(1)}px, 0) scale(${f.toFixed(4)})`;
         s.opacity = p.op.toFixed(2);
-        s.filter = p.blur > 0.05 ? `blur(${p.blur.toFixed(1)}px)` : "none";
         s.zIndex = String(p.z);
-        s.boxShadow = `0 8px 20px rgba(26,26,24,${p.shadow.toFixed(2)})`;
+        const step = Math.round(p.blur / f); // blur is drawn before scaling, so undo the scale
+        if (step !== blurStep[k]) {
+          blurStep[k] = step;
+          s.filter = step > 0 ? `blur(${step}px)` : "none";
+          s.boxShadow = `0 8px 20px rgba(26,26,24,${(0.05 + (1 - step / 6) * 0.11).toFixed(2)})`;
+        }
       });
     };
 
@@ -109,7 +131,7 @@ export function Spiral({ images }: { images: string[] }) {
           alt=""
           decoding="async"
           loading={k < 20 ? "eager" : "lazy"}
-          className="absolute object-cover opacity-0"
+          className="absolute object-cover opacity-0 will-change-transform"
         />
       ))}
     </div>
