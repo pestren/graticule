@@ -16,7 +16,7 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [x] A6 lefthook pre-commit: secretlint + Prettier → a test private key is blocked. Token formats are covered by gitleaks in CI and GitHub push protection (2026-12-28)
 - [x] A7 Vitest + Playwright → both smoke tests pass (2026-12-28)
 - [x] A8 CI: lint, typecheck, format, unit tests, secretlint, gitleaks history scan; Actions pinned to SHAs; Dependabot (grouped, no majors) → green on main at 2da5696 (2026-12-28)
-- [ ] A9 Repo settings: branch protection, secret scanning, push protection, Dependabot, CodeQL → visible in Settings
+- [ ] A9 Repo settings: branch protection, secret scanning, push protection, Dependabot, CodeQL → visible in Settings (2026-12-29: Dependabot and CodeQL run (CodeQL passed); branch protection, secret scanning and push protection are GitHub settings for the repo owner)
 - [x] A10 Docs and legal drafts in `docs/` → on GitHub (2026-12-28)
 - [x] A11 First commit and push → `main` at e89b14f on GitHub (2026-12-28)
 
@@ -25,7 +25,7 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [x] B2 Components: Button, IconButton, Input/Textarea with counters, Select, Toggle, Chip, Avatar, Menu, Dialog, Tooltip, Notice, Toast → `/dev/components` screenshot with menu and dialog open checked (2026-12-28)
 - [x] B3 Public and app headers, logo, search box → both render on `/dev/layout` (2026-12-28)
 - [x] B4 Masonry grid (CSS columns, AI blur label), 40 seed maps with credits → `/dev/layout` screenshot checked (2026-12-28)
-- [ ] B5 Accessibility: focus rings, reduced-motion, labels; axe check in Playwright → 0 serious issues
+- [x] B5 Accessibility: focus rings, reduced-motion, labels; axe check in Playwright → 0 serious issues (2026-12-29: e2e/devices.spec runs axe on 17 pages × 6 screen sizes (360–1920): 0 serious or critical issues; also checks nothing scrolls sideways on phones, iPads, laptops, desktops)
 
 ## C. Database (Neon + Drizzle)
 - [x] C1 Neon project, `main` branch, pooled + direct connection strings in Vercel and `.env.local` (founder adds the keys) → `select 1` works (2026-12-28: Neon on Vercel, us-east-1; migrations 0000 and 0001 applied to main)
@@ -33,9 +33,9 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [x] C3 Drizzle schema for users, reserved_handles, invites, maps, map_sources, collections, collection_members, saves, follows, activity, notifications, likes, comments, karma_events, reports, mod_actions, audit_log → `drizzle-kit generate` makes the SQL (2026-12-28: also stores rate_limits, feed_candidates, search_counts, webhook_events)
 - [x] C4 CHECKs and triggers: 3 interests, title 80 / description 500, a source is needed before `ready`, the karma uniqueness rule → a test inserts bad rows and each is rejected (2026-12-28: 15 tests pass in PGlite with PostGIS and pgvector)
 - [x] C5 `create_invite()` function with the 25/5/12 limits under `FOR UPDATE` → a test fires 10 parallel calls and only the allowed number succeed (2026-12-28: scripts/invite-race.mts on Neon dev — 10 parallel calls, 5 created, 5 refused; plus 8 PGlite tests)
-- [ ] C6 Indexes from DATA_MODEL.md → `explain` on the feed queries shows index scans
+- [x] C6 Indexes from DATA_MODEL.md → `explain` on the feed queries shows index scans (2026-12-29: indexes now match the queries (newest first + id, migration 0008); explain on 40k maps shows index scans, no sort, for Explore, by type, profile, Following, notifications)
 - [x] C7 Seed script: the founder as user #1, 40 maps from the four tile sets, 6 collections → `pnpm db:seed` (2026-12-28: `npm run db:seed` on Neon dev: @mapguy, 40 ready maps with sources, 6 collections; a second run does nothing. The founder becomes an admin via GRATICULE_ADMIN_EMAILS instead of a seeded row)
-- [ ] C8 Per-PR Neon branch in CI (Neon GitHub Action) → a PR gets its own database
+- [ ] C8 Per-PR Neon branch in CI (Neon GitHub Action) → a PR gets its own database (2026-12-29: needs a Neon API key in GitHub secrets)
 
 ## D. Sign-in and sign-up (screens 05, 08)
 - [x] D1 Clerk app "Graticule" (separate from Pestren); Google + email code; keys in env → sign in works locally (2026-12-29: passwords switched off in Clerk dev + prod; our own Join/Log in screen offers Google or an email code only. 2026-12-28: a real sign-up with an email code against the Clerk dev instance passes in e2e/signup.spec.ts; the Google button renders, clicking through it needs a person)
@@ -55,7 +55,7 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [x] E1 Landing hero: the spiral (upright tiles, every type mixed, fixed), header fade/blur, reduced-motion still frame → matches the storyboard (2026-12-29: desktop + phone screenshots checked; tiles shrink on phones; live on graticule.pestren.com)
 - [x] E2 Headline types the 5 words (no cursor); the 2 overlapping maps pop in after the last letter; the search box types its example → timing checked by eye; no layout jump (2026-12-29: "map reference" typed with the pair popped and the example typing in the search box, screenshot checked)
 - [x] E3 Search box submits to `/search?q=`; "Join for free" → sign-up → both links work (2026-12-29: both work; visitors who search are asked to sign in first, since search is members-only)
-- [ ] E4 Landing is static and cached at the CDN; logged-in visitors are redirected to For You → Lighthouse performance ≥ 90 (2026-12-29: redirect for members done; Lighthouse not run yet)
+- [x] E4 Landing is static and cached at the CDN; logged-in visitors are redirected to For You → Lighthouse performance ≥ 90 (2026-12-29: live Lighthouse mobile: performance 93–100 (was 52), accessibility 100; spiral moves with GPU transforms only)
 - [x] E5 Explore: category pills (Featured + 12), "Selected by Graticule" collection cards, Trending searches, "Explore maps" masonry → renders with seed data (2026-12-29: screenshot checked; captions "Historic · @mapguy 1961" as in the storyboard)
 - [x] E5b Signed-out Explore: first 20 maps, then a "Join to see more" card; clicking any tile opens the Join / Log in prompt (PRODUCT_RULES "Signed-out visitors") → e2e: signed out sees exactly 20 tiles and no map page (2026-12-29: e2e/explore.spec.ts passes)
 - [ ] E5c Share preview: map pages set Open Graph + X card tags (title, 1200×630 watermarked image, "on Graticule"); signed out, `/m/[slug]` shows title + small image + Log in / Join, nothing else → X Card Validator and a WhatsApp paste show the card; e2e: signed-out page has no source or description (2026-12-29: tags, 1200×630 card and the signed-out view are done and checked in e2e; X Card Validator / WhatsApp need the live site)
@@ -77,7 +77,7 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [x] G3 Following: activity cards ("@x saved 1 map to Y"), keyset pagination, Suggested sidebar → follow someone, see their activity (2026-12-29: unit: follow → '@x saved 1 map to Y' in Following; keyset paging; Suggested sidebar on the page)
 - [x] G4 For You and Following appear only when logged in → logged-out header shows Explore and Channels only (2026-12-29: signed-out header shows Explore and Channels only (PublicHeader in the e2e guest view))
 - [x] G5 Lightning panel: Today (followed you back), Suggested with Follow → notifications are marked read when opened (2026-12-29: e2e: a follow-back shows in the panel and opening it marks everything read)
-- [ ] G6 Profile menu: View profile, Saved maps, Invites, Settings, Help center (mailto), Switch account, Log out, Grid size; no theme switch → each item works (2026-12-29: every item shows and View profile works in e2e; Log out / Switch account not clicked in a test yet)
+- [x] G6 Profile menu: View profile, Saved maps, Invites, Settings, Help center (mailto), Switch account, Log out, Grid size; no theme switch → each item works (2026-12-29: e2e: every item shows, View profile, grid size, Log out signs out; Help center is a mailto)
 - [x] G7 Create menu: Collection; Map post greyed out with a hover/focus tooltip below 100 karma; Import and Extension "soon" → tooltip is reachable by keyboard (2026-12-29: e2e: Map post is greyed at 38 karma and the tooltip opens on keyboard focus)
 - [x] G8 Report dialog: 10 reasons → `reports` row; copyright goes to the takedown form; thanks state; 20/day limit → row created, duplicate blocked (2026-12-29: e2e: Spam report → row + thanks; unit: 10 reasons, duplicate blocked, 21st report a day refused; Copyright links to /legal/takedown)
 
@@ -108,18 +108,18 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 - [ ] I17 End-to-end Playwright: join → earn karma (seeded) → post → see it in a follower's feed → report it → moderator dismisses → passes in CI (2026-12-29: the e2e passes locally (join is covered by signup.spec); CI doesn't run e2e yet)
 
 ## J. Safety, limits and monitoring
-- [ ] J1 Postgres rate limits from SECURITY §6 on every listed action → each one tested (2026-12-29: new actions (save, like, comment, report, follow, upload, takedown, moderation) are limited; only report is tested)
+- [x] J1 Postgres rate limits from SECURITY §6 on every listed action → each one tested (2026-12-29: every SECURITY §6 limit exists and has a test (max allowed, next refused, per person, next window opens))
 - [ ] J2 Security headers: CSP with nonce, HSTS, nosniff, frame-ancestors none; media served from a separate domain → securityheaders.com shows A (2026-12-29: HSTS, nosniff, frame-ancestors none, CSP without nonce (nonce would stop static pages); media domain needs R2)
-- [ ] J3 Sentry (client + server) with personal data scrubbed; request ID passed into jobs → a thrown test error appears
-- [ ] J4 `/api/health` checks the database and R2 → returns 200, and 503 when the database is down (2026-12-29: /api/health returns 200 with database + store; the 503 case is not tested yet)
+- [ ] J3 Sentry (client + server) with personal data scrubbed; request ID passed into jobs → a thrown test error appears (2026-12-29: wired and scrubbed (unit-tested); switches on when SENTRY_DSN / NEXT_PUBLIC_SENTRY_DSN are set in Vercel — needs a Sentry project)
+- [x] J4 `/api/health` checks the database and R2 → returns 200, and 503 when the database is down (2026-12-29: unit: 200 when database + store answer, 503 when the database or the store is down, no details leaked)
 - [ ] J5 Moderator queue page (admin only, two-factor required): reports, in-review maps, actions logged → actions show in `mod_actions` (2026-12-29: /admin queue with approve/reject/remove/dismiss, logged in mod_actions (unit); 2FA turns on with GRATICULE_MOD_REQUIRE_2FA=1)
 
 ## K. Load and launch checks (for this scope)
-- [ ] K1 Seed a Neon branch with 100k users and 1M maps → the seed script finishes
-- [ ] K2 k6: browse, search, map page, save, burst uploads, invite storm, viral map, at 300 rps for 15 min → p95 < 800 ms, errors < 0.5%
+- [ ] K1 Seed a Neon branch with 100k users and 1M maps → the seed script finishes (2026-12-29: not run: 1M maps on a Neon branch uses paid storage; waiting for a go-ahead)
+- [ ] K2 k6: browse, search, map page, save, burst uploads, invite storm, viral map, at 300 rps for 15 min → p95 < 800 ms, errors < 0.5% (2026-12-29: not run: load testing hits the live services; waiting for a go-ahead)
 - [ ] K3 Fix whatever K2 finds; re-run → passes
 - [x] K4 Legal pages live: /legal/terms, /legal/privacy, /legal/guidelines, /legal/copyright (marked as draft until the lawyer signs off) → linked from the footer and sign-up (2026-12-29: /legal/privacy, /legal/terms, /legal/guidelines, /legal/copyright render from docs/legal with a draft banner, linked under sign-up; footer on the landing links all four, checked live on graticule.pestren.com)
-- [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work
+- [ ] K5 Production deploy: Vercel prod, Neon main, Clerk prod, domain, R2 prod → the founder's 25 invites work (2026-12-29: Vercel, Neon main, Clerk prod and the domain are live; the production database needs migrations 0006–0008 and the seed; R2 optional)
 
 ---
-Done items: 73 of 92
+Done items: 79 of 92
