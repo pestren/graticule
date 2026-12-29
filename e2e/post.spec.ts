@@ -12,10 +12,18 @@ import { createClerkClient } from "@clerk/backend";
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { expect, test } from "@playwright/test";
 import { config } from "dotenv";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, like } from "drizzle-orm";
 import sharp from "sharp";
 import { getDb } from "../src/db";
-import { collections, comments, follows, maps, reports, users } from "../src/db/schema";
+import {
+  collections,
+  comments,
+  follows,
+  maps,
+  notifications,
+  reports,
+  users,
+} from "../src/db/schema";
 import { foldHandle } from "../src/lib/handles";
 import { newId } from "../src/lib/ids";
 import { act } from "../src/lib/moderation-queue";
@@ -119,7 +127,11 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
     const body = page.getByTestId("comment-body").last();
     await expect(body).toContainText("<b>bold</b><script>alert(1)</script>");
     await expect(body.getByRole("link")).toHaveAttribute("rel", "nofollow ugc noopener");
-    expect((await db.select().from(comments).where(eq(comments.authorId, meId))).length).toBe(1);
+    await expect
+      .poll(
+        async () => (await db.select().from(comments).where(eq(comments.authorId, meId))).length,
+      )
+      .toBe(1);
 
     // G8: report with a reason; thanks state; a row is stored once
     await page.getByRole("button", { name: "More" }).click();
@@ -220,6 +232,104 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
       expect(after.status).toBe("dismissed");
     }
 
+    // F5: the ⋯ menu on someone else's map: Download and Find similar work, owner items are hidden
+    await page.goto(`/m/${seeded.slug}`);
+    await page.getByRole("button", { name: "More" }).click();
+    await expect(page.getByRole("menuitem", { name: /Delete/ })).toHaveCount(0);
+    await expect(page.getByRole("menuitem", { name: /Edit source/ })).toHaveCount(0);
+    const dl = page.waitForEvent("download");
+    await page.getByRole("menuitem", { name: /Download/ }).click();
+    expect((await dl).suggestedFilename()).toBe(`${seeded.slug}.jpg`);
+    await page.getByRole("button", { name: "More" }).click();
+    await page.getByRole("menuitem", { name: /Find similar/ }).click();
+    await expect(page).toHaveURL(/#similar$/);
+    // …and on my own map, Edit source and Delete show
+    await page.goto(`/m/${mine.slug}`);
+    await page.getByRole("button", { name: "More" }).click();
+    await expect(page.getByRole("menuitem", { name: /Delete/ })).toBeVisible();
+    await page.getByRole("menuitem", { name: /Edit source/ }).click();
+    await expect(page.getByRole("heading", { name: "Edit map" })).toBeVisible();
+
+    // H1–H3, H5: settings tabs, a profile edit, the karma row, the level switch
+    for (const [href, h] of [
+      ["/settings/account", "Account"],
+      ["/settings/feed", "Feed & AI maps"],
+      ["/settings/invites", "Invites"],
+      ["/settings/profile", "Profile"],
+    ]) {
+      await page.goto(href);
+      await expect(page.getByRole("heading", { level: 1, name: h })).toBeVisible();
+    }
+    await expect(page.getByTestId("karma-line")).toContainText("150 · Contributor");
+    await page.getByLabel("Bio").fill("Old quads and new satellites");
+    await page.getByRole("button", { name: "Save profile" }).click();
+    await expect(page.getByText("Profile saved")).toBeVisible();
+    expect((await db.select({ b: users.bio }).from(users).where(eq(users.id, meId)))[0].b).toBe(
+      "Old quads and new satellites",
+    );
+    await page.getByRole("switch", { name: /Show karma level/ }).click();
+    await expect(page.getByRole("switch", { name: /Show karma level/ })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    await page.goto(`/u/${handle}`);
+    // with the switch off the line is just the handle, no " · Contributor"
+    await expect(page.locator("main header p:visible").first()).toHaveText(`@${handle}`);
+
+    // G2: AI-assisted maps follow the setting (blur by default, hide removes them)
+    const [aiMap] = await db
+      .select({ slug: maps.slug })
+      .from(maps)
+      .where(and(eq(maps.aiLabel, "assisted"), eq(maps.status, "ready")))
+      .limit(1);
+    if (aiMap) {
+      await page.goto(`/m/${aiMap.slug}`);
+      await expect(page.getByText("AI-assisted · hover to view")).toBeVisible();
+      await page.goto("/settings/feed");
+      await page.getByRole("radio", { name: /^Show/ }).check();
+      await expect
+        .poll(
+          async () =>
+            (await db.select({ a: users.aiPref }).from(users).where(eq(users.id, meId)))[0].a,
+        )
+        .toBe("show");
+      await page.goto(`/m/${aiMap.slug}`);
+      await expect(page.locator("figure span:visible")).toHaveText("AI-assisted");
+      await page.goto("/settings/feed");
+      await page.getByRole("radio", { name: /^Hide/ }).check();
+      await expect
+        .poll(
+          async () =>
+            (await db.select({ a: users.aiPref }).from(users).where(eq(users.id, meId)))[0].a,
+        )
+        .toBe("hide");
+      await page.goto("/explore?type=ai_assisted");
+      await expect(page.locator("main a[href^='/m/']:visible")).toHaveCount(0);
+    }
+
+    // G5: a follow shows in the lightning panel, and opening it marks it read
+    await db.insert(follows).values({ followerId: meId, followeeId: followerId });
+    const { follow: followFn } = await import("../src/lib/social");
+    await db.delete(follows).where(eq(follows.followerId, followerId));
+    await followFn(db, followerId, meId);
+    await page.goto("/home");
+    const bell = page.getByRole("button", { name: /Notifications, \d+ new/ });
+    await expect(bell).toBeVisible();
+    await bell.click();
+    await expect(page.getByText("Followed you back")).toBeVisible();
+    await expect
+      .poll(
+        async () =>
+          (
+            await db
+              .select()
+              .from(notifications)
+              .where(and(eq(notifications.userId, meId), isNull(notifications.readAt)))
+          ).length,
+      )
+      .toBe(0);
+    await page.keyboard.press("Escape");
+
     // G6: profile menu items
     await page.getByRole("button", { name: "Your menu" }).click();
     for (const item of [
@@ -238,6 +348,12 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
     await expect(page.locator("main a[href^='/m/']:visible")).toHaveCount(1);
   } finally {
     await db.delete(follows).where(eq(follows.followerId, followerId));
+    await db.delete(follows).where(eq(follows.followerId, meId));
+    // the test's own post shouldn't linger in the dev Explore
+    await db
+      .update(maps)
+      .set({ status: "deleted", deletedAt: new Date() })
+      .where(eq(maps.ownerId, meId));
     await clerkApi.users.deleteUser(cu.id).catch(() => {});
   }
 });
