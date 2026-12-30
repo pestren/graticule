@@ -1,6 +1,6 @@
 /**
  * File storage. Cloudflare R2 when its five R2_* settings are present: the browser uploads straight
- * to R2 with a short-lived presigned PUT, and public images are served from R2_PUBLIC_MEDIA_URL.
+ * to R2 with a short-lived presigned PUT. The bucket stays private; images are served by /api/media.
  * Without R2, files live in the `media_objects` table and uploads go through /api/uploads/[id]/file,
  * which caps them at DB_STORE_MAX (Vercel's request body limit is 4.5 MB).
  */

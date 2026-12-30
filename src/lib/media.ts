@@ -5,7 +5,7 @@
 export function mediaUrl(key: string | null | undefined): string {
   if (!key) return "";
   if (key.startsWith("seed/")) return `/${key}`;
-  const base = process.env.NEXT_PUBLIC_MEDIA_URL ?? process.env.R2_PUBLIC_MEDIA_URL;
-  if (base) return `${base.replace(/\/$/, "")}/${key}`;
+  // Always through our route: it serves only cleaned copies (m/, a/), never originals (o/),
+  // so the R2 bucket itself stays private.
   return `/api/media/${key}`;
 }
