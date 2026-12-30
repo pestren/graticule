@@ -2,7 +2,8 @@
 
 import { useSignIn, useSignUp } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { executeProtectCheck } from "@clerk/shared/internal/clerk-js/protectCheck";
 
 /**
  * Passwordless email: type your email, get a 6-digit code, done (decision 2026-12-29: Google or
@@ -35,8 +36,29 @@ const friendly = (e: Err) => {
   }
 };
 
+type ProtectCheck = { status: "pending"; token: string; sdkUrl: string; expiresAt?: number } | null;
+type Checked = {
+  protectCheck: ProtectCheck;
+  submitProtectCheck: (p: { proofToken: string }) => Promise<{ error: unknown }>;
+};
+
+/**
+ * Clerk Protect (bot check): when Clerk asks for it, run the check in `box` and hand back the proof,
+ * as Clerk's own screens do. Usually invisible; a puzzle shows in `box` only if Clerk wants one.
+ * A check can chain into another, hence the loop.
+ */
+async function passProtect(r: Checked, box: HTMLDivElement | null): Promise<Err> {
+  for (let i = 0; i < 3 && r.protectCheck && box; i++) {
+    const proofToken = await executeProtectCheck(r.protectCheck, box);
+    const s = await r.submitProtectCheck({ proofToken });
+    if (s.error) return s.error as Err;
+  }
+  return null;
+}
+
 export function EmailCode({ onBack }: { onBack: () => void }) {
   const { signIn } = useSignIn();
+  const protectBox = useRef<HTMLDivElement>(null);
   const { signUp } = useSignUp();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -56,16 +78,25 @@ export function EmailCode({ onBack }: { onBack: () => void }) {
     setError(null);
     setBusy(true);
     try {
-      const r = await signIn.emailCode.sendCode({ emailAddress: email.trim() });
+      let r = await signIn.emailCode.sendCode({ emailAddress: email.trim() });
+      if (!r.error && signIn.protectCheck) {
+        const p = await passProtect(signIn as unknown as Checked, protectBox.current);
+        if (p) return setError(friendly(p));
+        r = await signIn.emailCode.sendCode({ emailAddress: email.trim() });
+      }
       if (!r.error) return setMode("in");
       if (firstCode(r.error as Err) !== "form_identifier_not_found")
         return setError(friendly(r.error as Err));
       // no account yet: start a sign-up with the same email
       const c = await signUp.create({ emailAddress: email.trim() });
       if (c.error) return setError(friendly(c.error as Err));
+      const p = await passProtect(signUp as unknown as Checked, protectBox.current);
+      if (p) return setError(friendly(p));
       const s = await signUp.verifications.sendEmailCode();
       if (s.error) return setError(friendly(s.error as Err));
       setMode("up");
+    } catch {
+      setError("We couldn't finish the security check. Refresh the page and try again.");
     } finally {
       setBusy(false);
     }
@@ -116,6 +147,8 @@ export function EmailCode({ onBack }: { onBack: () => void }) {
           className={field}
           placeholder="you@example.com"
         />
+        <div id="clerk-captcha" />
+        <div ref={protectBox} />
         {error && (
           <p role="alert" className="text-sm text-crimson">
             {error}

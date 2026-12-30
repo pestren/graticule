@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",
+    "@clerk/shared": "4.55.0",
     "@neondatabase/serverless": "^1.2.2",
     "@sentry/nextjs": "^11.30.0",
     "aws4fetch": "^1.0.20",
