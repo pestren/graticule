@@ -12,6 +12,7 @@ import { foldHandle } from "@/lib/handles";
 import { newId } from "@/lib/ids";
 import type { MapType } from "@/lib/map-types";
 import { slugify } from "@/lib/slug";
+import { suggestTopics } from "@/lib/topics";
 
 const db = getDb();
 const CURATOR = "seed_mapguy";
@@ -419,6 +420,7 @@ for (let n = 0; n < 10; n++) {
       type: s.type,
       title,
       description: s.desc,
+      topics: suggestTopics(title, s.desc),
       mediaKey: `seed/${s.prefix}_${nn}.jpg`,
       originalKey: `seed/${s.prefix}_${nn}.jpg`,
       width: 280,
@@ -524,6 +526,7 @@ async function addExtras(ownerId: string): Promise<number> {
       type: e.type,
       title: e.title,
       description: e.desc,
+      topics: suggestTopics(e.title, e.desc),
       mediaKey: key,
       originalKey: key,
       width: e.w,

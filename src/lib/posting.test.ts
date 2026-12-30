@@ -246,6 +246,24 @@ describe("posting (I1–I3, I6–I11, I14–I15)", () => {
     expect(() => validateDetails({ ...base, type: "dragons" })).toThrow(/type/);
   });
 
+  it("keeps up to 3 picked topics, or suggests them from the title when none are picked", async () => {
+    const base = {
+      title: "Boston rapid transit lines",
+      type: "historic",
+      source: found,
+    } as Details;
+    expect(
+      validateDetails({ ...base, topics: ["islands", "x", "rivers", "space", "cities"] }).topics,
+    ).toEqual(["islands", "rivers", "space"]);
+    expect(validateDetails(base).topics).toEqual(["cities", "transit"]);
+    const u = await me();
+    const id = await upload(u, await photoWithGps(11));
+    await processUpload(db, u, id);
+    await finishPost(db, u, id, { ...base, topics: ["rivers"] });
+    const [m] = await db.select({ t: maps.topics }).from(maps).where(eq(maps.id, id));
+    expect(m!.t).toEqual(["rivers"]);
+  });
+
   it("the database itself blocks a ready map without a source (I10)", async () => {
     await db.insert(maps).values({
       id: "0190f000-0000-7000-8000-0000000f0001",

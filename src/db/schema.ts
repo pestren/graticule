@@ -145,6 +145,11 @@ export const maps = pgTable(
     phash: bit("phash", { dimensions: 64 }),
     embedding: vector("embedding", { dimensions: 512 }),
     aiLabel: text("ai_label").notNull().default("none"),
+    // Up to 3 topic slugs from src/lib/topics.ts (what the map is about, next to its type)
+    topics: text("topics")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     searchDoc: tsvector("search_doc"),
     saveCount: integer("save_count").notNull().default(0),
     likeCount: integer("like_count").notNull().default(0),
@@ -168,6 +173,7 @@ export const maps = pgTable(
       sql`coalesce(array_length(regexp_split_to_array(${t.description}, 'https?://'), 1), 1) <= 2`,
     ),
     check("maps_ai_label", sql`${t.aiLabel} in ('none','assisted')`),
+    check("maps_topics_max3", sql`cardinality(${t.topics}) <= 3`),
     index("maps_owner_created").on(t.ownerId, t.createdAt.desc().nullsFirst()),
     // Explore pages by (created_at, id) newest first, so the index carries both (keyset paging)
     index("maps_type_created_ready")
@@ -177,6 +183,7 @@ export const maps = pgTable(
       .on(t.createdAt.desc().nullsFirst(), t.id.desc().nullsFirst())
       .where(sql`${t.status} = 'ready' and ${t.deletedAt} is null`),
     index("maps_search").using("gin", t.searchDoc),
+    index("maps_topics").using("gin", t.topics),
     index("maps_title_trgm").using("gin", sql`${t.title} gin_trgm_ops`),
     index("maps_embedding").using("hnsw", t.embedding.op("vector_cosine_ops")),
     index("maps_bbox").using("gist", t.bbox),
@@ -491,6 +498,22 @@ export const searchCounts = pgTable(
     n: integer("n").notNull().default(1),
   },
   (t) => [primaryKey({ columns: [t.term, t.hour] })],
+);
+
+/** Who searched what, by hour, so a term trends only when several different people search it. */
+export const searchPeople = pgTable(
+  "search_people",
+  {
+    term: text("term").notNull(),
+    hour: timestamp("hour", { withTimezone: true }).notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.term, t.hour, t.userId] }),
+    index("search_people_hour").on(t.hour),
+  ],
 );
 
 /* ---------- File store used when R2 isn't configured (small files only) ---------- */

@@ -64,6 +64,13 @@
       "when": 1798555722881,
       "tag": "0008_newest_first_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798627057890,
+      "tag": "0009_topics",
+      "breakpoints": true
     }
   ]
 }

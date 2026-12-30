@@ -11,6 +11,7 @@ import { MemberHeader } from "@/components/site/MemberHeader";
 import { Avatar, ToastProvider } from "@/components/ui";
 import { levelLabel } from "@/lib/karma";
 import { MAP_TYPE_LABELS, type MapType } from "@/lib/map-types";
+import { isTopic, topicLabel } from "@/lib/topics";
 import {
   getMap,
   isLiked,
@@ -166,8 +167,19 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
               mine={mine}
             />
             <div>
-              <p className="text-xs font-semibold tracking-[0.08em] text-crimson uppercase">
-                {typeLabel}
+              <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold tracking-[0.08em] uppercase">
+                <Link href={`/explore?type=${map.type}`} className="text-crimson no-underline">
+                  {typeLabel}
+                </Link>
+                {map.topics.filter(isTopic).map((t) => (
+                  <Link
+                    key={t}
+                    href={`/explore?topic=${t}`}
+                    className="text-muted no-underline hover:text-ink"
+                  >
+                    · {topicLabel(t)}
+                  </Link>
+                ))}
               </p>
               <h1 className="mt-1 text-[32px] leading-tight font-bold tracking-[-0.02em]">
                 {map.title}

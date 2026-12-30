@@ -38,7 +38,7 @@ async function Results({ searchParams }: Props) {
         </p>
       </main>
     );
-  if (q.trim() && page === 0) await countSearch(db, q).catch(() => {});
+  if (q.trim() && page === 0) await countSearch(db, q, viewer.id).catch(() => {});
   const [res, trending] = await Promise.all([
     searchMaps(db, { q, type, page }),
     trendingSearches(db, 8),

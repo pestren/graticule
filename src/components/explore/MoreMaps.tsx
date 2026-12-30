@@ -9,11 +9,13 @@ export function MoreMaps({
   initial,
   next: firstNext,
   type,
+  topic = null,
   blurAi,
 }: {
   initial: GridMap[];
   next: string | null;
   type: string | null;
+  topic?: string | null;
   blurAi: boolean;
 }) {
   const [items, setItems] = useState(initial);
@@ -31,7 +33,7 @@ export function MoreMaps({
         busy.current = true;
         setLoading(true);
         try {
-          const page = await loadMoreMaps(type, next);
+          const page = await loadMoreMaps(type, next, topic);
           setItems((cur) => {
             const seen = new Set(cur.map((m) => m.slug));
             return [...cur, ...page.items.filter((m) => !seen.has(m.slug))];
@@ -46,7 +48,7 @@ export function MoreMaps({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [next, type]);
+  }, [next, type, topic]);
 
   return (
     <>

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { editMapAction } from "@/app/actions/social";
+import { TopicPicker } from "@/components/post/TopicPicker";
 import { SourceFields, sourceComplete, type SourceDraft } from "@/components/post/SourceFields";
 import { Button, Input, Notice, Select, Textarea } from "@/components/ui";
 import { MAP_TYPE_LABELS } from "@/lib/map-types";
@@ -13,12 +14,14 @@ export function EditForm(p: {
   title: string;
   description: string;
   type: string;
+  topics: string[];
   aiAssisted: boolean;
   source: SourceDraft;
 }) {
   const [title, setTitle] = useState(p.title);
   const [desc, setDesc] = useState(p.description);
   const [type, setType] = useState(p.type);
+  const [topics, setTopics] = useState(p.topics);
   const [source, setSource] = useState(p.source);
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
@@ -34,6 +37,7 @@ export function EditForm(p: {
             title,
             description: desc,
             type,
+            topics,
             aiAssisted: p.aiAssisted,
             source:
               source.origin === "found"
@@ -76,6 +80,7 @@ export function EditForm(p: {
           </option>
         ))}
       </Select>
+      <TopicPicker value={topics} onChange={setTopics} title={title} description={desc} />
       <h2 className="mt-2 text-lg font-bold">Source</h2>
       <SourceFields value={source} onChange={setSource} />
       {err && <Notice tone="error">{err}</Notice>}

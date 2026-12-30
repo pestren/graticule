@@ -1,9 +1,11 @@
 import { and, desc, eq, gte, isNull, lt, or, sql } from "drizzle-orm";
 import type { DB } from "@/db";
-import { collections, maps, saves, searchCounts, users } from "@/db/schema";
+import { collections, maps, saves, searchCounts, searchPeople, users } from "@/db/schema";
 import type { GridMap } from "@/components/site/MapGrid";
 import { MAP_TYPE_LABELS, type MapType } from "./map-types";
+import { isShowable } from "./blocklist";
 import { mediaUrl } from "./media";
+import { TOPICS, topicLabel, type Topic } from "./topics";
 
 export const PAGE_SIZE = 30;
 /** Signed-out visitors see this many maps, then "Join to see more" (PRODUCT_RULES "Signed-out visitors"). */
@@ -22,10 +24,10 @@ export function decodeCursor(c: string | null | undefined): { at: Date; id: stri
 
 export type ExploreMap = GridMap & { caption: string; year?: string };
 
-/** Ready, not deleted maps, newest first; optional type filter; one page after `cursor`. */
+/** Ready, not deleted maps, newest first; optional type or topic filter; one page after `cursor`. */
 export async function exploreMaps(
   db: DB,
-  opts: { type?: MapType; cursor?: string | null; limit?: number },
+  opts: { type?: MapType; topic?: Topic; cursor?: string | null; limit?: number },
 ): Promise<{ items: ExploreMap[]; next: string | null }> {
   const limit = Math.min(opts.limit ?? PAGE_SIZE, 60);
   const after = decodeCursor(opts.cursor);
@@ -50,6 +52,7 @@ export async function exploreMaps(
         eq(maps.status, "ready"),
         isNull(maps.deletedAt),
         opts.type ? eq(maps.type, opts.type) : undefined,
+        opts.topic ? sql`${maps.topics} @> array[${opts.topic}]::text[]` : undefined,
         after
           ? or(
               lt(maps.createdAt, after.at),
@@ -146,19 +149,52 @@ export const STARTER_SEARCHES = [
   "Three.js globe",
 ];
 
-/** Most searched terms in the last 24 hours, topped up with starter searches. */
+/** A term trends only when this many different people searched it in the last 24 hours. */
+export const TRENDING_MIN_PEOPLE = 3;
+
+/** True when a search term finds at least one ready map (same match rule as /search). */
+const findsMap = (term: ReturnType<typeof sql>) => sql`exists (
+  select 1 from ${maps}
+  where ${maps.status} = 'ready' and ${maps.deletedAt} is null
+    and (${maps.searchDoc} @@ websearch_to_tsquery('english', ${term})
+         or word_similarity(${term}, ${maps.title}) >= 0.45))`;
+
+/**
+ * Trending searches: terms searched by at least 3 different people in the last 24 hours that find
+ * at least one map and pass the word filter, most people first. Topped up with starter searches
+ * that also find a map, so nothing shown leads to an empty page.
+ */
 export async function trendingSearches(db: DB, limit = 12): Promise<string[]> {
   const rows = await db
-    .select({ term: searchCounts.term, n: sql<number>`sum(${searchCounts.n})::int` })
-    .from(searchCounts)
-    .where(gte(searchCounts.hour, sql`now() - interval '24 hours'`))
-    .groupBy(searchCounts.term)
-    .orderBy(desc(sql`sum(${searchCounts.n})`))
-    .limit(limit);
-  const terms = rows.map((r) => r.term);
-  for (const s of STARTER_SEARCHES)
-    if (terms.length < limit && !terms.some((t) => t.toLowerCase() === s.toLowerCase()))
-      terms.push(s);
+    .select({ term: searchPeople.term })
+    .from(searchPeople)
+    .where(gte(searchPeople.hour, sql`now() - interval '24 hours'`))
+    .groupBy(searchPeople.term)
+    // the match check runs once per term, after grouping, not once per search
+    .having(
+      and(
+        sql`count(distinct ${searchPeople.userId}) >= ${TRENDING_MIN_PEOPLE}`,
+        findsMap(sql`${searchPeople.term}`),
+      ),
+    )
+    .orderBy(desc(sql`count(distinct ${searchPeople.userId})`), searchPeople.term)
+    .limit(limit * 2);
+  const terms = rows
+    .map((r) => r.term)
+    .filter(isShowable)
+    .slice(0, limit);
+  if (terms.length < limit) {
+    const list = sql.join(
+      STARTER_SEARCHES.map((x) => sql`${x}`),
+      sql`, `,
+    );
+    const starters = (await db.execute(sql`
+      select t from unnest(array[${list}]::text[]) with ordinality as s(t, i)
+      where ${findsMap(sql`s.t`)} order by i`)) as unknown as { rows: { t: string }[] };
+    for (const { t } of starters.rows)
+      if (terms.length < limit && !terms.some((x) => x.toLowerCase() === t.toLowerCase()))
+        terms.push(t);
+  }
   return terms;
 }
 
@@ -166,10 +202,18 @@ export async function trendingSearches(db: DB, limit = 12): Promise<string[]> {
 export const normaliseTerm = (q: string) =>
   q.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 60);
 
-/** Adds one to this hour's count for a search (TODO E7). Empty or 1-letter searches aren't counted. */
-export async function countSearch(db: DB, q: string): Promise<void> {
+/**
+ * Adds one to this hour's count for a search and notes who searched it (TODO E7), so trending can
+ * count people rather than searches. Empty or 1-letter searches aren't counted.
+ */
+export async function countSearch(db: DB, q: string, userId?: string): Promise<void> {
   const term = normaliseTerm(q);
   if (term.length < 2) return;
+  if (userId)
+    await db
+      .insert(searchPeople)
+      .values({ term, hour: sql`date_trunc('hour', now())`, userId })
+      .onConflictDoNothing();
   await db
     .insert(searchCounts)
     .values({ term, hour: sql`date_trunc('hour', now())` })
@@ -230,4 +274,106 @@ export async function searchMaps(
     })),
     more: rows.length > PAGE_SIZE,
   };
+}
+
+/** A 96 px copy through Next's image optimiser: the strips show 36–48 px squares. */
+const thumb = (src: string) => (src ? `/_next/image?url=${encodeURIComponent(src)}&w=96&q=75` : "");
+
+export type TopicShelf = {
+  kind: "topic" | "type";
+  slug: string;
+  label: string;
+  href: string;
+  count: number;
+  maps: { slug: string; title: string; imageUrl: string }[];
+};
+
+/** Thumbnails per topic row on Explore (the storyboard asked for 5–10). */
+export const SHELF_MAPS = 8;
+/** How many "top" rows, then how many extra rows picked at random below them. */
+export const TOP_SHELVES = 10;
+export const MORE_SHELVES = 10;
+
+/**
+ * The big-word topic list on Explore: every topic tag and map type that has maps, as one list.
+ * Top rows: most active in the last 7 days (new maps + saves), then most maps. Below them, up to 10
+ * others at random so smaller topics get seen too. Each row carries its newest maps.
+ */
+export async function topicShelves(
+  db: DB,
+  opts: { random?: () => number } = {},
+): Promise<{ top: TopicShelf[]; more: TopicShelf[] }> {
+  const res = (await db.execute(sql`
+    with live as (
+      select id, slug, title, type, topics, media_key, ai_label, created_at from ${maps}
+      where status = 'ready' and deleted_at is null
+    ),
+    tagged as (
+      select 'topic' as kind, t as slug, l.id, l.slug as map_slug, l.title, l.media_key, l.ai_label, l.created_at
+        from live l cross join unnest(l.topics) as t
+      union all
+      select 'type', l.type, l.id, l.slug, l.title, l.media_key, l.ai_label, l.created_at from live l
+    ),
+    recent_saves as (
+      select map_id, count(*)::int as n from ${saves}
+      where created_at > now() - interval '7 days' group by map_id
+    ),
+    scored as (
+      select kind, slug, count(*)::int as count,
+        (count(*) filter (where created_at > now() - interval '7 days')
+          + coalesce(sum(rs.n), 0))::int as recent
+      from tagged left join recent_saves rs on rs.map_id = tagged.id
+      group by kind, slug
+    ),
+    ranked as (
+      select kind, slug, map_slug, title, media_key,
+        row_number() over (partition by kind, slug order by created_at desc, id desc) as r
+      from tagged
+      -- AI-assisted maps are blurred or hidden elsewhere; tiny thumbs can't do that, so skip them
+      where ai_label = 'none'
+    )
+    select s.kind, s.slug, s.count, s.recent,
+      coalesce(json_agg(json_build_object('slug', r.map_slug, 'title', r.title, 'key', r.media_key)
+        order by r.r) filter (where r.r is not null), '[]') as maps
+    from scored s
+    left join ranked r on r.kind = s.kind and r.slug = s.slug and r.r <= ${SHELF_MAPS}
+    group by s.kind, s.slug, s.count, s.recent
+  `)) as unknown as {
+    rows: {
+      kind: "topic" | "type";
+      slug: string;
+      count: number;
+      recent: number;
+      maps: { slug: string; title: string; key: string | null }[] | string;
+    }[];
+  };
+  const known = new Set<string>(TOPICS.map((t) => t.slug));
+  const shelves = res.rows
+    .filter((r) => (r.kind === "type" ? r.slug in MAP_TYPE_LABELS : known.has(r.slug)))
+    .map((r) => {
+      const list = typeof r.maps === "string" ? JSON.parse(r.maps) : r.maps;
+      return {
+        kind: r.kind,
+        slug: r.slug,
+        label: r.kind === "type" ? MAP_TYPE_LABELS[r.slug as MapType] : topicLabel(r.slug),
+        href: r.kind === "type" ? `/explore?type=${r.slug}` : `/explore?topic=${r.slug}`,
+        count: Number(r.count),
+        recent: Number(r.recent),
+        maps: (list as { slug: string; title: string; key: string | null }[]).map((m) => ({
+          slug: m.slug,
+          title: m.title,
+          imageUrl: thumb(mediaUrl(m.key)),
+        })),
+      };
+    })
+    .sort((a, b) => b.recent - a.recent || b.count - a.count || a.label.localeCompare(b.label));
+  const top = shelves.slice(0, TOP_SHELVES);
+  const rest = shelves.slice(TOP_SHELVES);
+  const rnd = opts.random ?? Math.random;
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [rest[i], rest[j]] = [rest[j]!, rest[i]!];
+  }
+  const strip = ({ recent: _r, ...s }: TopicShelf & { recent: number }) => s;
+  return { top: top.map(strip), more: rest.slice(0, MORE_SHELVES).map(strip) };
 }

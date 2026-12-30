@@ -2,6 +2,7 @@
  * Posting a map, step by step (storyboard 13 / TODO I1–I16). Every rule is checked here on the
  * server, whatever the browser shows: karma, daily limit, one file, type and size, source.
  */
+import { cleanTopics, suggestTopics } from "./topics";
 import { and, desc, eq, gte, inArray, isNull, lt, ne, sql } from "drizzle-orm";
 import type { DB } from "@/db";
 import { activity, collections, maps, mapSources, saves, users } from "@/db/schema";
@@ -212,6 +213,8 @@ export type Details = {
   type: string;
   collectionId?: string | null;
   aiAssisted?: boolean;
+  /** Up to 3 topic slugs; when none are picked they're suggested from the title and description. */
+  topics?: string[];
   duplicateOf?: string | null;
   source:
     | { origin: "found"; sourceUrl: string; maker: string; license: string }
@@ -246,7 +249,9 @@ export function validateDetails(d: Details) {
   } else if (s.origin === "made") {
     if (!s.attest) throw new UserError("Tick that you made it or hold the rights.");
   } else throw new UserError("Add a source first.");
-  return { title, description: description || null };
+  const picked = cleanTopics(d.topics);
+  const topics = picked.length ? picked : suggestTopics(title, description);
+  return { title, description: description || null, topics };
 }
 
 /** Step 07–08: details, source, checks. The map goes `processing` → `ready` / `in_review` / `rejected`. */
@@ -300,6 +305,7 @@ export async function finishPost(
         title: clean.title,
         description: clean.description,
         type: d.type,
+        topics: clean.topics,
         aiLabel: d.aiAssisted || d.type === "ai_assisted" ? "assisted" : "none",
         duplicateOf: d.duplicateOf ?? null,
         status: "processing",
@@ -393,6 +399,7 @@ export async function editMap(
         title: clean.title,
         description: clean.description,
         type: d.type,
+        topics: clean.topics,
         aiLabel: d.aiAssisted || d.type === "ai_assisted" ? "assisted" : "none",
       })
       .where(eq(maps.id, mapId));

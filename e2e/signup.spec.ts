@@ -109,7 +109,7 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
 
     // E6: members get infinite scroll past the first 30 maps, with no repeats
     await page.goto("/explore");
-    const tiles = page.locator("main a[href^='/m/']");
+    const tiles = page.locator("#all-maps a[href^='/m/']");
     await expect(tiles).toHaveCount(30);
     await page.mouse.wheel(0, 30_000);
     await expect.poll(() => tiles.count(), { timeout: 15_000 }).toBeGreaterThan(30);

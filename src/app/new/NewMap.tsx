@@ -12,6 +12,7 @@ import {
 import { Button, Dialog, Input, Notice, Select, Textarea, Toggle, useToast } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { saveAction } from "@/app/actions/social";
+import { TopicPicker } from "@/components/post/TopicPicker";
 
 const TYPES: Array<[string, string]> = [
   ["historic", "Historic"],
@@ -61,6 +62,7 @@ export function NewMap({
   const [desc, setDesc] = useState("");
   const [type, setType] = useState(defaultType);
   const [ai, setAi] = useState(false);
+  const [topics, setTopics] = useState<string[]>([]);
   const [collectionId, setCollectionId] = useState(collections[0]?.id ?? "");
   const [source, setSource] = useState<SourceDraft>(emptySource());
   const [sourceOpen, setSourceOpen] = useState(false);
@@ -165,6 +167,7 @@ export function NewMap({
       title,
       description: desc,
       type,
+      topics,
       aiAssisted: ai,
       collectionId,
       duplicateOf: dupOf,
@@ -418,6 +421,7 @@ export function NewMap({
             ))}
           </div>
         </fieldset>
+        <TopicPicker value={topics} onChange={setTopics} title={title} description={desc} />
         {type !== "ai_assisted" && (
           <Toggle
             label="AI helped make this map"

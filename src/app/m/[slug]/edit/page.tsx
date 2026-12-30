@@ -28,6 +28,7 @@ async function Body({ params }: { params: Promise<{ slug: string }> }) {
           title={map.title}
           description={map.description ?? ""}
           type={map.type}
+          topics={map.topics}
           aiAssisted={map.aiLabel === "assisted"}
           source={{
             origin: (source?.origin as "found" | "made") ?? "found",
