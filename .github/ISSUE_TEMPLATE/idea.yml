@@ -1,0 +1,18 @@
+name: Idea or feature
+description: Suggest an improvement
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      { label: The problem, description: What are you trying to do, and what gets in the way? }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: Your idea }
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Product rules
+      options:
+        - label: I've read docs/PRODUCT_RULES.md and this doesn't conflict with it (or I explain why it should change)

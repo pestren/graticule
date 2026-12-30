@@ -1,8 +1,8 @@
-# Graticule (working name): plan before build
+# Graticule docs
 
 A place to find, save and share maps of every kind: historic sheets, satellite and aerial images, hand-drawn and AI-assisted art, GIS layers, CAD basemaps, cadastre plats. Pinterest and Cosmos are the models for browsing and saving; Reddit is the model for channels; invite-only growth and a karma gate keep quality high.
 
-Status: **plan only. Nothing is built.** The storyboard lives in the "Map Cosmos — plan & storyboard" artifact (13 screens).
+Status: **live at [graticule.pestren.com](https://graticule.pestren.com), invite-only.** These documents are the plan the code follows; [TODO.md](TODO.md) shows what is done.
 
 ## The documents
 

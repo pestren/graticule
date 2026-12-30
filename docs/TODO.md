@@ -9,7 +9,7 @@ How to read it: `[ ]` not started · `[~]` in progress · `[x]` done and checked
 
 ## A. Repo and tooling
 - [x] A1 Founder created `pestren/graticule` (public) → repo opens (2026-12-28)
-- [x] A2 Push access from this machine (SSH as collaborator SAHU-01) → push succeeded (2026-12-28)
+- [x] A2 Push access from this machine (SSH as a collaborator) → push succeeded (2026-12-28)
 - [x] A3 Scaffold Next.js 16.5.3 + React 19.3 + TypeScript + Tailwind 4 (npm, Node 24) → `npm run build` passes (2026-12-28)
 - [x] A4 `.gitignore` ignores .env* except `.env.example` (names only) → `.env.local` ignored, example tracked (2026-12-28)
 - [x] A5 ESLint + Prettier + typecheck (`next typegen && tsc`) scripts → pass locally and in CI (2026-12-28)

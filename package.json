@@ -61,5 +61,11 @@
   },
   "engines": {
     "node": ">=20.9"
-  }
+  },
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pestren/graticule.git"
+  },
+  "homepage": "https://graticule.pestren.com"
 }

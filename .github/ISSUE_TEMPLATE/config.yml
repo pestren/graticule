@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/pestren/graticule/security/advisories/new
+    about: Privately, please. Never in a public issue.
+  - name: Copyright takedown for a map on Graticule
+    url: https://graticule.pestren.com/legal/takedown
+    about: For maps posted on the site, not for code.
+  - name: Help with your account
+    url: mailto:core@pestren.com
+    about: Email us.
