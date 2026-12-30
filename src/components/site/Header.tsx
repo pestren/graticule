@@ -2,34 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cx } from "@/components/ui";
 import { Logo, Wordmark } from "./Logo";
+import { NavLink } from "./NavLink";
 
-export type HeaderTab = "for-you" | "following" | "explore" | "channels";
-
-function NavLink({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={cx(
-        "text-[16px] font-medium whitespace-nowrap no-underline md:text-[17px]",
-        active ? "text-ink" : "text-faint hover:text-ink",
-      )}
-    >
-      {children}
-    </Link>
-  );
-}
+export { SearchBox } from "./SearchBox";
 
 /** Header for visitors who aren't signed in (landing, Explore, map pages). */
-export function PublicHeader({ active, overlay }: { active?: HeaderTab; overlay?: boolean }) {
+export function PublicHeader({ overlay }: { overlay?: boolean }) {
   return (
     <header
       className={cx(
@@ -41,9 +19,7 @@ export function PublicHeader({ active, overlay }: { active?: HeaderTab; overlay?
         <Link href="/" aria-label="Graticule home" className="text-ink">
           <Logo />
         </Link>
-        <NavLink href="/explore" active={active === "explore"}>
-          Explore
-        </NavLink>
+        <NavLink href="/explore">Explore</NavLink>
         {/* Channels link comes back when /channels is built */}
       </nav>
       <Link href="/" className="hidden text-ink no-underline md:block">
@@ -68,15 +44,7 @@ export function PublicHeader({ active, overlay }: { active?: HeaderTab; overlay?
 }
 
 /** Header for signed-in people. `search` and `actions` are slots so pages can pass their own search scope and menus. */
-export function AppHeader({
-  active,
-  search,
-  actions,
-}: {
-  active?: HeaderTab;
-  search?: ReactNode;
-  actions?: ReactNode;
-}) {
+export function AppHeader({ search, actions }: { search?: ReactNode; actions?: ReactNode }) {
   return (
     // Phones: logo + buttons on the first row, the tabs (scrolling sideways if needed) on the
     // second, search on the third. From laptop width (1024) up it's one row as in the storyboard.
@@ -88,15 +56,9 @@ export function AppHeader({
         aria-label="Main"
         className="no-scrollbar order-3 -mx-4 flex w-[calc(100%+2rem)] items-center gap-5 overflow-x-auto px-4 md:-mx-8 md:w-[calc(100%+4rem)] md:px-8 lg:order-2 lg:mx-0 lg:w-auto lg:gap-6 lg:overflow-visible lg:px-0"
       >
-        <NavLink href="/home" active={active === "for-you"}>
-          For You
-        </NavLink>
-        <NavLink href="/following" active={active === "following"}>
-          Following
-        </NavLink>
-        <NavLink href="/explore" active={active === "explore"}>
-          Explore
-        </NavLink>
+        <NavLink href="/home">For You</NavLink>
+        <NavLink href="/following">Following</NavLink>
+        <NavLink href="/explore">Explore</NavLink>
         {/* Channels link comes back when /channels is built */}
       </nav>
       <div className="order-4 w-full lg:order-3 lg:w-auto lg:min-w-[260px] lg:flex-1">{search}</div>
@@ -104,38 +66,5 @@ export function AppHeader({
         {actions}
       </div>
     </header>
-  );
-}
-
-export function SearchBox({
-  placeholder = "Try ‘1950s Sanborn fire maps’",
-  defaultValue,
-}: {
-  placeholder?: string;
-  defaultValue?: string;
-}) {
-  return (
-    <form
-      action="/search"
-      role="search"
-      className="flex h-[54px] items-center gap-3 rounded-full border border-line-2 bg-paper px-5"
-    >
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-        <g fill="none" stroke="#6B6A66" strokeWidth="2">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-4-4" />
-        </g>
-      </svg>
-      <label htmlFor="q" className="sr-only">
-        Search maps
-      </label>
-      <input
-        id="q"
-        name="q"
-        defaultValue={defaultValue}
-        placeholder={placeholder}
-        className="h-full flex-1 bg-transparent text-base outline-none placeholder:text-faint"
-      />
-    </form>
   );
 }

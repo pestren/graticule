@@ -329,7 +329,7 @@ export const notifications = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id),
-    kind: text("kind").notNull(), // followed | followed_back | saved_your_map | report_outcome
+    kind: text("kind").notNull(), // followed | followed_back | saved_your_map | report_outcome | invite_joined
     actorId: uuid("actor_id").references(() => users.id),
     mapId: uuid("map_id"),
     readAt: timestamp("read_at", { withTimezone: true }),

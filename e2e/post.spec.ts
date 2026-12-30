@@ -120,6 +120,28 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
     expect(col.visibility).toBe("private");
     expect(col.itemCount).toBe(1);
 
+    // a collection's name and description show as text: typed HTML never runs
+    const evil = `<script>alert("x")</script><img src=x onerror=alert(1)>`;
+    await db
+      .update(collections)
+      .set({ name: `<script>alert("n")</script>`, description: `About ${evil}` })
+      .where(eq(collections.id, col.id));
+    let alerted = false;
+    page.on("dialog", (d) => {
+      alerted = true;
+      void d.dismiss();
+    });
+    await page.goto(`/c/${col.slug}`);
+    await expect(page.getByRole("heading", { name: `<script>alert("n")</script>` })).toBeVisible();
+    await expect(page.getByText(`About ${evil}`)).toBeVisible();
+    await expect(page.locator("img[src='x']")).toHaveCount(0);
+    expect(alerted).toBe(false);
+    await db
+      .update(collections)
+      .set({ name: "Secret sheets", description: null })
+      .where(eq(collections.id, col.id));
+    await page.goBack();
+
     // F3: a comment with HTML stays text; its link is nofollow ugc
     const xss = `<b>bold</b><script>alert(1)</script> source https://example.com/sheet`;
     await page.getByPlaceholder("Add a comment").fill(xss);
@@ -277,6 +299,22 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
     await page.goto(`/u/${handle}`);
     // with the switch off the line is just the handle, no " · Contributor"
     await expect(page.locator("main header p:visible").first()).toHaveText(`@${handle}`);
+    // my own profile: Edit profile, never a Follow button
+    await expect(page.getByRole("link", { name: "Edit profile" })).toBeVisible();
+    await expect(page.locator("main").getByRole("button", { name: /^Follow/ })).toHaveCount(0);
+    // following someone updates their count straight away; following myself is refused
+    await page.goto(`/u/fan${stamp}`);
+    await expect(page.locator("main").getByText(/^0\s*Followers/)).toBeVisible();
+    await page.locator("main").getByRole("button", { name: "Follow" }).click();
+    await expect(page.locator("main").getByRole("button", { name: "Following" })).toBeVisible();
+    await expect(page.locator("main").getByText(/^1\s*Follower\b/)).toBeVisible();
+    await page.locator("main").getByRole("button", { name: "Following" }).click();
+    await expect(page.locator("main").getByText(/^0\s*Followers/)).toBeVisible();
+    expect(
+      (await db.select().from(follows).where(eq(follows.followeeId, meId))).some(
+        (f) => f.followerId === meId,
+      ),
+    ).toBe(false);
 
     // G2: AI-assisted maps follow the setting (blur by default, hide removes them)
     const [aiMap] = await db

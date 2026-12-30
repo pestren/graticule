@@ -68,6 +68,7 @@ export function MapActions({
   const toast = useToast();
   const [liked, setLiked] = useState(likedAtStart);
   const [likes, setLikes] = useState(likesAtStart);
+  const [liking, setLiking] = useState(false);
   const [cols, setCols] = useState(colsAtStart);
   const [target, setTarget] = useState(cols[0]?.id ?? "");
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -96,18 +97,25 @@ export function MapActions({
         type="button"
         aria-pressed={liked}
         aria-label={liked ? "Unlike" : "Like"}
-        onClick={() =>
-          start(async () => {
-            setLiked(!liked);
-            setLikes((n) => n + (liked ? -1 : 1));
-            const r = await likeAction(mapId);
-            if (!r.ok) {
-              setLiked(liked);
-              setLikes(likesAtStart);
-              toast(r.error);
-            }
-          })
-        }
+        aria-busy={liking}
+        onClick={async () => {
+          // one request at a time: a click while one is on its way is ignored
+          if (liking) return;
+          const want = !liked;
+          setLiking(true);
+          setLiked(want);
+          setLikes((n) => Math.max(0, n + (want ? 1 : -1)));
+          const r = await likeAction(mapId, want);
+          setLiking(false);
+          if (r.ok && r.data) {
+            setLiked(r.data.liked);
+            setLikes(r.data.likeCount);
+          } else if (!r.ok) {
+            setLiked(!want);
+            setLikes((n) => Math.max(0, n + (want ? -1 : 1)));
+            toast(r.error);
+          }
+        }}
         className="inline-flex h-12 items-center gap-2 rounded-full border border-line px-4 hover:bg-paper"
       >
         <Heart on={liked} />

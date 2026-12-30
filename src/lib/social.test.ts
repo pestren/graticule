@@ -12,7 +12,7 @@ import {
   savedBy,
   saveMap,
   similarMaps,
-  toggleLike,
+  setLike,
 } from "./maps";
 import { act, queue } from "./moderation-queue";
 import { hit, LIMITS } from "./rate-limit";
@@ -82,9 +82,23 @@ describe("map page (F1–F4)", () => {
     expect(await getMap(db, "map-3", { id: MOD, role: "moderator" })).not.toBeNull();
   });
 
-  it("likes toggle and saves show in Saved by, except private ones (F2)", async () => {
-    expect(await toggleLike(db, B, mapId(1))).toBe(true);
-    expect(await toggleLike(db, B, mapId(1))).toBe(false);
+  it("one like per person, repeats change nothing; saves show in Saved by, except private (F2)", async () => {
+    expect(await setLike(db, B, mapId(1), true)).toEqual({ liked: true, likeCount: 1 });
+    expect(await setLike(db, B, mapId(1), true)).toEqual({ liked: true, likeCount: 1 });
+    expect(await setLike(db, MOD, mapId(1), true)).toEqual({ liked: true, likeCount: 2 });
+    expect(await setLike(db, B, mapId(1), false)).toEqual({ liked: false, likeCount: 1 });
+    expect(await setLike(db, B, mapId(1), false)).toEqual({ liked: false, likeCount: 1 });
+    await setLike(db, MOD, mapId(1), false);
+    // a map that's hidden for review (map-3 below) can't be liked by id
+    await db
+      .update(maps)
+      .set({ status: "in_review" })
+      .where(eq(maps.id, mapId(2)));
+    await expect(setLike(db, B, mapId(2), true)).rejects.toThrow("isn't available");
+    await db
+      .update(maps)
+      .set({ status: "ready" })
+      .where(eq(maps.id, mapId(2)));
     const pub = await createCollection(db, B, { name: "Bay Area 1961" });
     const priv = await createCollection(db, B, { name: "Sanborn", private: true });
     await saveMap(db, B, mapId(1), pub.id);

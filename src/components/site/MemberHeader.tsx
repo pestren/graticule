@@ -4,19 +4,11 @@ import { dailyPostLimit } from "@/lib/karma";
 import { mediaUrl } from "@/lib/media";
 import { listNotifications, suggestedPeople, unreadCount } from "@/lib/social";
 import type { User } from "@/lib/users";
-import { AppHeader, SearchBox, type HeaderTab } from "./Header";
+import { AppHeader, SearchBox } from "./Header";
 import { CreateMenu, Notifications, ProfileMenu } from "./HeaderMenus";
 
 /** The signed-in header with Create, the lightning panel and the profile menu (storyboard 09/10). */
-export async function MemberHeader({
-  me,
-  active,
-  q,
-}: {
-  me: User;
-  active?: HeaderTab;
-  q?: string;
-}) {
+export async function MemberHeader({ me }: { me: User }) {
   const db = getDb();
   const [unread, notes, suggested, invites] = await Promise.all([
     unreadCount(db, me.id),
@@ -27,8 +19,7 @@ export async function MemberHeader({
   const limit = dailyPostLimit(me);
   return (
     <AppHeader
-      active={active}
-      search={<SearchBox defaultValue={q} />}
+      search={<SearchBox />}
       actions={
         <>
           <CreateMenu canPost={limit === null || limit > 0} karma={me.karma} />

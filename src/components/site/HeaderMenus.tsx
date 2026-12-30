@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { followAction, markReadAction } from "@/app/actions/social";
-import { Avatar, Menu, MenuItem } from "@/components/ui";
+import { Avatar, Menu, MenuItem, useToast } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 
 /** "+ Create" (storyboard 09): Collection; Map post greyed out below 100 karma with a tooltip; Import and Extension "soon". */
@@ -123,13 +123,17 @@ const noteText = (n: Note) =>
     ? "Followed you back"
     : n.kind === "followed"
       ? "Followed you"
-      : n.kind === "saved_your_map"
-        ? `Saved ${n.mapTitle ?? "your map"}`
-        : "Update on your report";
+      : n.kind === "invite_joined"
+        ? "Joined Graticule with your invite"
+        : n.kind === "saved_your_map"
+          ? `Saved ${n.mapTitle ?? "your map"}`
+          : "Update on your report";
 
 function FollowButton({ userId, initial }: { userId: string; initial: boolean }) {
   const [on, setOn] = useState(initial);
   const [pending, start] = useTransition();
+  const toast = useToast();
+  const router = useRouter();
   return (
     <button
       type="button"
@@ -138,7 +142,10 @@ function FollowButton({ userId, initial }: { userId: string; initial: boolean })
       onClick={() =>
         start(async () => {
           const r = await followAction(userId, !on);
-          if (r.ok) setOn(!on);
+          if (!r.ok) return toast(r.error);
+          setOn(!on);
+          // follower counts on the page come from the server: fetch them again
+          router.refresh();
         })
       }
       className={cx(
@@ -214,9 +221,12 @@ export function Notifications({
                   {n.mapSlug ? <Link href={`/m/${n.mapSlug}`}>{noteText(n)}</Link> : noteText(n)}
                 </span>
               </span>
-              {n.actorId && (n.kind === "followed" || n.kind === "followed_back") && (
-                <FollowButton userId={n.actorId} initial={n.iFollow} />
-              )}
+              {n.actorId &&
+                (n.kind === "followed" ||
+                  n.kind === "followed_back" ||
+                  n.kind === "invite_joined") && (
+                  <FollowButton userId={n.actorId} initial={n.iFollow} />
+                )}
             </li>
           ))}
         </ul>
@@ -226,14 +236,22 @@ export function Notifications({
             <ul className="flex flex-col gap-1">
               {suggested.map((p) => (
                 <li key={p.id} className="flex items-center gap-3 px-2 py-2">
-                  <Avatar name={p.handle ?? "?"} src={p.avatarUrl ?? undefined} size={40} />
+                  <span className="shrink-0">
+                    <Avatar name={p.handle ?? "?"} src={p.avatarUrl ?? undefined} size={40} />
+                  </span>
                   <span className="min-w-0 flex-1 text-sm">
-                    <Link href={`/u/${p.handle}`} className="font-semibold">
+                    <Link
+                      href={`/u/${p.handle}`}
+                      title={`@${p.handle}`}
+                      className="block truncate font-semibold"
+                    >
                       @{p.handle}
                     </Link>
-                    <span className="block text-muted">{p.why}</span>
+                    <span className="block truncate text-muted">{p.why}</span>
                   </span>
-                  <FollowButton userId={p.id} initial={false} />
+                  <span className="shrink-0">
+                    <FollowButton userId={p.id} initial={false} />
+                  </span>
                 </li>
               ))}
             </ul>

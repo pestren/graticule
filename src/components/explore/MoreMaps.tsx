@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MapGrid, type GridMap } from "@/components/site/MapGrid";
-import { loadMoreMaps } from "@/app/explore/actions";
+import { loadMoreMaps } from "@/app/(app)/explore/actions";
 
 /** Explore's masonry with infinite scroll: fetches the next 30 when the sentinel comes into view. */
 export function MoreMaps({

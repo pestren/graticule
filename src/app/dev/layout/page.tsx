@@ -10,9 +10,8 @@ export default function LayoutPreview() {
   if (process.env.VERCEL_ENV === "production") notFound();
   return (
     <main className="flex flex-col gap-10 pb-10">
-      <PublicHeader active="explore" />
+      <PublicHeader />
       <AppHeader
-        active="for-you"
         search={<SearchBox />}
         actions={
           <>

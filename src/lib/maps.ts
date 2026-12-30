@@ -230,26 +230,33 @@ export async function unsaveMap(db: DB, userId: string, mapId: string, collectio
   });
 }
 
-/** Heart on or off. Returns the new state. */
-export async function toggleLike(db: DB, userId: string, mapId: string): Promise<boolean> {
+/**
+ * Like or unlike: `on` says which, so sending it twice changes nothing (one like per person per
+ * map, kept by the table's key). The count is then recounted from the likes themselves, so quick
+ * repeated clicks can't push it up or down by more than one.
+ */
+export async function setLike(
+  db: DB,
+  userId: string,
+  mapId: string,
+  on: boolean,
+): Promise<{ liked: boolean; likeCount: number }> {
   return db.transaction(async (tx) => {
-    const del = await tx
-      .delete(likes)
-      .where(and(eq(likes.userId, userId), eq(likes.mapId, mapId)))
-      .returning({ mapId: likes.mapId });
-    if (del.length) {
-      await tx
-        .update(maps)
-        .set({ likeCount: sql`greatest(${maps.likeCount} - 1, 0)` })
-        .where(eq(maps.id, mapId));
-      return false;
-    }
-    await tx.insert(likes).values({ userId, mapId });
-    await tx
+    if (on) {
+      // only maps everyone can see: not hidden for review, removed or deleted
+      const [m] = await tx
+        .select({ id: maps.id })
+        .from(maps)
+        .where(and(eq(maps.id, mapId), eq(maps.status, "ready"), isNull(maps.deletedAt)));
+      if (!m) throw new UserError("This map isn't available.");
+      await tx.insert(likes).values({ userId, mapId }).onConflictDoNothing();
+    } else await tx.delete(likes).where(and(eq(likes.userId, userId), eq(likes.mapId, mapId)));
+    const [m] = await tx
       .update(maps)
-      .set({ likeCount: sql`${maps.likeCount} + 1` })
-      .where(eq(maps.id, mapId));
-    return true;
+      .set({ likeCount: sql`(select count(*)::int from ${likes} where ${likes.mapId} = ${mapId})` })
+      .where(eq(maps.id, mapId))
+      .returning({ likeCount: maps.likeCount });
+    return { liked: on, likeCount: m?.likeCount ?? 0 };
   });
 }
 

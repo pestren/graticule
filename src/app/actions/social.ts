@@ -10,7 +10,7 @@ import {
   createCollection,
   deleteMap,
   saveMap,
-  toggleLike,
+  setLike,
   unsaveMap,
   UserError,
 } from "@/lib/maps";
@@ -49,11 +49,11 @@ async function run<T>(fn: () => Promise<T>): Promise<Result<T>> {
   }
 }
 
-export async function likeAction(mapId: string) {
+export async function likeAction(mapId: string, on: boolean) {
   return run(async () => {
     const v = await member();
     await enforce(getDb(), "save", v.id);
-    return toggleLike(getDb(), v.id, mapId);
+    return setLike(getDb(), v.id, mapId, on === true);
   });
 }
 

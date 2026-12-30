@@ -4,9 +4,10 @@
  */
 import { and, eq } from "drizzle-orm";
 import type { DB } from "@/db";
-import { users } from "@/db/schema";
+import { invites, notifications, users } from "@/db/schema";
 import { audit } from "./audit";
 import { checkHandle, foldHandle } from "./handles";
+import { newId } from "./ids";
 import { redeemInvite } from "./invites";
 import { isMapType } from "./map-types";
 import { enforce } from "./rate-limit";
@@ -63,6 +64,16 @@ export async function submitHandle(db: DB, u: User, raw: string): Promise<StepRe
     };
   }
   await audit(db, u.id, "handle_set", { handle: check.handle });
+  // tell whoever invited them, now there's a username to show
+  const [inv] = await db
+    .select({ inviterId: invites.inviterId })
+    .from(invites)
+    .where(eq(invites.usedBy, u.id))
+    .limit(1);
+  if (inv && inv.inviterId !== u.id)
+    await db
+      .insert(notifications)
+      .values({ id: newId(), userId: inv.inviterId, kind: "invite_joined", actorId: u.id });
   return { ok: true };
 }
 

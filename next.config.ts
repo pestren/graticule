@@ -46,6 +46,9 @@ const nextConfig: NextConfig = {
     ];
   },
   cacheComponents: true,
+  // Pages seen in the last 30 seconds open straight from the browser's cache when you switch
+  // back (For You ⇄ Following ⇄ Explore). Likes, saves and posts refresh the page they change.
+  experimental: { staleTimes: { dynamic: 30 } },
   partialPrefetching: true,
   turbopack: {
     rules: {

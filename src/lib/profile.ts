@@ -10,6 +10,7 @@ import { checkHandle, foldHandle } from "./handles";
 import { isMapType } from "./map-types";
 import { UserError } from "./maps";
 import type { User } from "./users";
+import { parseProfileLink } from "./links-shared";
 
 export const HANDLE_COOLDOWN_DAYS = 30;
 
@@ -40,18 +41,9 @@ export async function updateProfile(db: DB, u: User, p: ProfileInput) {
     set.bio = b || null;
   }
   if (p.linkUrl !== undefined) {
-    const l = p.linkUrl.trim();
-    if (l) {
-      let url: URL;
-      try {
-        url = new URL(/^https?:\/\//.test(l) ? l : `https://${l}`);
-      } catch {
-        throw new UserError("That link doesn't look right.");
-      }
-      if (url.protocol !== "https:" && url.protocol !== "http:")
-        throw new UserError("Links must be web addresses.");
-      set.linkUrl = url.toString().slice(0, 200);
-    } else set.linkUrl = null;
+    const l = parseProfileLink(p.linkUrl);
+    if (!l.ok) throw new UserError(l.error);
+    set.linkUrl = l.url;
   }
   if (p.showLevel !== undefined) set.showLevel = !!p.showLevel;
   if (p.handle !== undefined && p.handle.trim().toLowerCase() !== u.handle) {

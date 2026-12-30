@@ -2,7 +2,7 @@ import { TEST_SECRET } from "@/test/secrets";
 import { eq, sql } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { DB } from "@/db";
-import { auditLog, users } from "@/db/schema";
+import { auditLog, notifications, users } from "@/db/schema";
 import { testDb } from "@/test/pglite";
 import { foldHandle } from "./handles";
 import { createInvite } from "./invites";
@@ -43,6 +43,10 @@ describe("sign-up steps", () => {
     expect(u).toMatchObject({ onboardingStep: STEP.username, invitedBy: INVITER });
 
     expect(await submitHandle(db, u, "Ada.Mapfolk")).toEqual({ ok: true });
+    // the inviter hears that someone joined with their invite
+    expect(
+      await db.select().from(notifications).where(eq(notifications.userId, INVITER)),
+    ).toMatchObject([{ kind: "invite_joined", actorId: u.id }]);
     u = await reload(u.id);
     expect(u).toMatchObject({
       handle: "ada.mapfolk",
