@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Headline, type HeadlineSet } from "@/components/landing/Headline";
 import { Spiral } from "@/components/landing/Spiral";
 import { PublicHeader } from "@/components/site/Header";
-import { SiteFooter } from "@/components/site/Footer";
 
 /** Static landing (E1–E4). Signed-in visitors are sent to For You by proxy.ts before this renders. */
 const seed = (p: string, n: number) => `/seed/${p}_${String(n).padStart(2, "0")}.jpg`;
@@ -94,7 +93,6 @@ export default function Landing() {
           </p>
         </main>
       </div>
-      <SiteFooter />
     </>
   );
 }

@@ -2,10 +2,10 @@ import { and, desc, eq, gte, isNull, lt, or, sql } from "drizzle-orm";
 import type { DB } from "@/db";
 import { collections, maps, saves, searchCounts, searchPeople, users } from "@/db/schema";
 import type { GridMap } from "@/components/site/MapGrid";
-import { MAP_TYPE_LABELS, type MapType } from "./map-types";
+import { MAP_TYPE_BLURBS, MAP_TYPE_LABELS, type MapType } from "./map-types";
 import { isShowable } from "./blocklist";
 import { mediaUrl } from "./media";
-import { TOPICS, topicLabel, type Topic } from "./topics";
+import { TOPICS, topicBlurb, topicLabel, type Topic } from "./topics";
 
 export const PAGE_SIZE = 30;
 /** Signed-out visitors see this many maps, then "Join to see more" (PRODUCT_RULES "Signed-out visitors"). */
@@ -277,15 +277,19 @@ export async function searchMaps(
 }
 
 /** A 96 px copy through Next's image optimiser: the strips show 36–48 px squares. */
-const thumb = (src: string) => (src ? `/_next/image?url=${encodeURIComponent(src)}&w=96&q=75` : "");
+const thumb = (src: string, w = 96) =>
+  src ? `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75` : "";
 
 export type TopicShelf = {
   kind: "topic" | "type";
   slug: string;
   label: string;
+  /** One line shown when the row is opened. */
+  blurb: string;
   href: string;
   count: number;
-  maps: { slug: string; title: string; imageUrl: string }[];
+  /** imageUrl is the 96 px thumbnail; cardUrl a 384 px copy for the opened row. */
+  maps: { slug: string; title: string; imageUrl: string; cardUrl: string }[];
 };
 
 /** Thumbnails per topic row on Explore (the storyboard asked for 5–10). */
@@ -356,6 +360,7 @@ export async function topicShelves(
         kind: r.kind,
         slug: r.slug,
         label: r.kind === "type" ? MAP_TYPE_LABELS[r.slug as MapType] : topicLabel(r.slug),
+        blurb: r.kind === "type" ? MAP_TYPE_BLURBS[r.slug as MapType] : topicBlurb(r.slug),
         href: r.kind === "type" ? `/explore?type=${r.slug}` : `/explore?topic=${r.slug}`,
         count: Number(r.count),
         recent: Number(r.recent),
@@ -363,6 +368,7 @@ export async function topicShelves(
           slug: m.slug,
           title: m.title,
           imageUrl: thumb(mediaUrl(m.key)),
+          cardUrl: thumb(mediaUrl(m.key), 384),
         })),
       };
     })

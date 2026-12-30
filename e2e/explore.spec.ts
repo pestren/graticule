@@ -11,29 +11,48 @@ test("signed-out Explore shows 20 maps and never opens a map page", async ({ pag
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Trending searches" })).toBeVisible();
 
-  // topics: big words with map thumbnails; a thumbnail asks visitors to join, a word filters
+  // topics: big words that open in place (one at a time), with a line, map cards and "See all"
   const topics = page.locator("section[aria-labelledby='topics']");
   await expect(topics.getByRole("heading", { name: "Topics" })).toBeVisible();
-  await topics.locator("a[href^='/m/']").first().click();
+  const cities = topics.locator("details", { hasText: "Cities & towns" }).first();
+  await cities.locator("summary").click();
+  await expect(cities).toHaveAttribute("open", "");
+  await expect(cities.getByText("Street grids, downtowns")).toBeVisible();
+  // a map card asks visitors to join instead of opening the map
+  await cities.locator("a[href^='/m/']").first().click();
   await expect(page.getByRole("heading", { name: "Join to see this map" })).toBeVisible();
   await expect(page).toHaveURL(/\/explore$/);
   await page.keyboard.press("Escape");
-  await topics.getByRole("link", { name: /Cities & towns/i }).click();
+  // opening another row closes this one
+  const orbit = topics.locator("details", { hasText: /^\s*Orbit/i }).first();
+  await orbit.locator("summary").click();
+  await expect(cities).not.toHaveAttribute("open", "");
+  await cities.locator("summary").click();
+  await cities.getByRole("link", { name: /See all \d+ cities & towns maps/ }).click();
   await expect(page).toHaveURL(/topic=cities/);
   await expect(page.getByRole("heading", { name: "Cities & towns" })).toBeVisible();
   await expect(page.locator("#all-maps a[href^='/m/']").first()).toBeVisible();
-  await page.goBack();
+  await page.getByRole("link", { name: "← All topics" }).click();
+  await expect(page).toHaveURL(/\/explore$/);
+
+  // every page has the footer, with the link to contribute on GitHub
+  await expect(page.getByRole("link", { name: "Contribute on GitHub" })).toHaveAttribute(
+    "href",
+    "https://github.com/pestren/graticule",
+  );
 
   await tiles.first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Join to see this map" })).toBeVisible();
   await expect(page).toHaveURL(/\/explore$/);
 
-  // the type pill filters
+  // a type opens the same way and filters to that type
   await page.keyboard.press("Escape");
-  await page.getByRole("link", { name: "Orbit", exact: true }).click();
+  const orbitRow = topics.locator("details", { hasText: /^\s*Orbit/i }).first();
+  await orbitRow.locator("summary").click();
+  await orbitRow.getByRole("link", { name: /See all \d+ orbit maps/ }).click();
   await expect(page).toHaveURL(/type=orbit/);
   await expect(page.getByRole("heading", { name: "Orbit maps" })).toBeVisible();
-  for (const c of await page.locator("main li span.truncate").allTextContents())
+  for (const c of await page.locator("#all-maps li span.truncate").allTextContents())
     expect(c).toMatch(/^Orbit/);
 });

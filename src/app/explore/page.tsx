@@ -5,7 +5,6 @@ import { MoreMaps } from "@/components/explore/MoreMaps";
 import { PublicHeader } from "@/components/site/Header";
 import { MemberHeader } from "@/components/site/MemberHeader";
 import { MapGrid } from "@/components/site/MapGrid";
-import { cx } from "@/components/ui";
 import { getDb } from "@/db";
 import {
   GUEST_LIMIT,
@@ -15,7 +14,7 @@ import {
   trendingSearches,
   type TopicShelf,
 } from "@/lib/explore";
-import { MAP_TYPES, MAP_TYPE_LABELS, isMapType, type MapType } from "@/lib/map-types";
+import { MAP_TYPE_LABELS, isMapType, type MapType } from "@/lib/map-types";
 import { isTopic, topicLabel, type Topic } from "@/lib/topics";
 import { STEP } from "@/lib/users";
 import { getViewer } from "@/lib/viewer";
@@ -60,27 +59,17 @@ async function Explore({ searchParams }: Props) {
 
   const body = (
     <main className="px-6 pb-16 md:px-10">
-      <nav
-        aria-label="Map types"
-        className="-mx-6 flex gap-1.5 overflow-x-auto px-6 pt-2 md:-mx-10 md:px-10"
-      >
-        {[undefined, ...MAP_TYPES].map((t) => (
-          <Link
-            key={t ?? "featured"}
-            href={t ? `/explore?type=${t}` : "/explore"}
-            aria-current={t === type && !topic ? "page" : undefined}
-            className={cx(
-              "flex-none rounded-full px-5 py-3 text-[16px] font-medium whitespace-nowrap no-underline",
-              t === type && !topic ? "bg-paper-2 text-ink" : "text-muted hover:bg-paper",
-            )}
-          >
-            {t ? MAP_TYPE_LABELS[t] : "Featured"}
-          </Link>
-        ))}
-      </nav>
+      {filtered ? (
+        <Link
+          href="/explore"
+          className="mt-4 inline-block text-[15px] font-semibold text-muted no-underline hover:text-ink"
+        >
+          ← All topics
+        </Link>
+      ) : null}
 
       {cols.length > 0 && (
-        <section className="pt-10">
+        <section className="pt-8">
           <h2 className={H2}>Collections picked by Graticule</h2>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
             {cols.map((c) => (
@@ -196,36 +185,69 @@ function TopicLists({ top, more }: { top: TopicShelf[]; more: TopicShelf[] }) {
   );
 }
 
-/** Big topic words, each followed by a strip of its newest maps (the "ins and outs" layout). */
+/**
+ * Big topic words, each followed by a strip of its newest maps (the "ins and outs" layout). A word
+ * opens in place like an accordion, one at a time: a line about the topic, its maps as larger
+ * cards, and a link to all of them.
+ */
 function TopicList({ shelves }: { shelves: TopicShelf[] }) {
   return (
-    <ul className="flex flex-col gap-1.5">
+    <div className="flex flex-col">
       {shelves.map((s) => (
-        <li key={`${s.kind}-${s.slug}`} className="flex min-w-0 items-center gap-2 md:gap-3">
-          <Link
-            href={s.href}
-            className="flex-none text-[26px] leading-[1.05] font-black tracking-[-0.03em] text-ink uppercase no-underline hover:underline sm:text-[34px] md:text-[42px]"
-          >
-            {s.label}
-            <sup className="ml-1 align-super text-[12px] font-semibold tracking-normal text-faint md:text-[13px]">
-              {s.count}
-            </sup>
-          </Link>
-          <span className="flex min-w-0 gap-1 overflow-hidden md:gap-1.5">
-            {s.maps.map((m) => (
-              <Link key={m.slug} href={`/m/${m.slug}`} title={m.title} className="flex-none">
-                {/* eslint-disable-next-line @next/next/no-img-element -- already-resized media */}
+        <details key={`${s.kind}-${s.slug}`} name="topics" className="group">
+          <summary className="flex min-w-0 cursor-pointer list-none items-center gap-2 py-[3px] md:gap-3 [&::-webkit-details-marker]:hidden">
+            <span className="flex-none text-[26px] leading-[1.05] font-black tracking-[-0.03em] text-ink uppercase sm:text-[34px] md:text-[42px]">
+              <span className="decoration-crimson decoration-4 underline-offset-4 group-open:underline group-hover:underline">
+                {s.label}
+              </span>
+              <sup className="ml-1 align-super text-[12px] font-semibold tracking-normal text-faint no-underline md:text-[13px]">
+                {s.count}
+              </sup>
+            </span>
+            <span className="flex min-w-0 gap-1 overflow-hidden md:gap-1.5" aria-hidden="true">
+              {s.maps.map((m) => (
+                // eslint-disable-next-line @next/next/no-img-element -- already-resized media
                 <img
+                  key={m.slug}
                   src={m.imageUrl}
-                  alt={m.title}
+                  alt=""
                   loading="lazy"
-                  className="size-9 rounded-[6px] bg-paper-2 object-cover sm:size-11 md:size-12"
+                  className="size-9 flex-none rounded-[6px] bg-paper-2 object-cover sm:size-11 md:size-12"
                 />
-              </Link>
-            ))}
-          </span>
-        </li>
+              ))}
+            </span>
+          </summary>
+          <div className="pt-3 pb-8">
+            <p className="max-w-[640px] text-[18px] leading-snug text-ink-2 md:text-[20px]">
+              {s.blurb}
+            </p>
+            <ul className="no-scrollbar -mx-6 mt-4 flex gap-3 overflow-x-auto px-6 md:-mx-10 md:px-10">
+              {s.maps.map((m) => (
+                <li key={m.slug} className="w-[180px] flex-none md:w-[220px]">
+                  <Link href={`/m/${m.slug}`} className="block text-ink no-underline">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- already-resized media */}
+                    <img
+                      src={m.cardUrl}
+                      alt={m.title}
+                      loading="lazy"
+                      className="aspect-[4/5] w-full rounded-[14px] bg-paper-2 object-cover"
+                    />
+                    <span className="mt-2 line-clamp-2 block text-[15px] leading-snug font-medium">
+                      {m.title}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link
+              href={s.href}
+              className="mt-4 inline-block text-[16px] font-semibold text-ink no-underline hover:underline"
+            >
+              See all {s.count} {s.label.toLowerCase()} maps →
+            </Link>
+          </div>
+        </details>
       ))}
-    </ul>
+    </div>
   );
 }
