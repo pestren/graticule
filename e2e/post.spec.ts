@@ -243,6 +243,8 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
     await page.getByRole("button", { name: "More" }).click();
     await page.getByRole("menuitem", { name: /Find similar/ }).click();
     await expect(page).toHaveURL(/#similar$/);
+    // …and it actually scrolls there, not just changes the address
+    await expect(page.getByRole("heading", { name: "Similar maps" })).toBeInViewport();
     // …and on my own map, Edit source and Delete show
     await page.goto(`/m/${mine.slug}`);
     await page.getByRole("button", { name: "More" }).click();

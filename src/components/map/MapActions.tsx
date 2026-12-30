@@ -214,7 +214,20 @@ export function MapActions({
               Edit source <span aria-hidden="true">✎</span>
             </MenuItem>
           )}
-          <MenuItem onSelect={() => router.push(`/m/${slug}#similar`)}>
+          <MenuItem
+            onSelect={() => {
+              const section = document.getElementById("similar");
+              if (!section) return router.push(`/m/${slug}#similar`);
+              // Same page: Next won't scroll for a hash change, and the menu hands focus
+              // back to its button as it closes, so scroll once it has closed.
+              setMenuOpen(false);
+              setTimeout(() => {
+                const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+                section.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+                history.replaceState(history.state, "", "#similar");
+              }, 60);
+            }}
+          >
             Find similar maps <span aria-hidden="true">◎</span>
           </MenuItem>
           {!mine && (
