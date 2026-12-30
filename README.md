@@ -30,6 +30,7 @@ Graticule is a visual library for maps. People browse a feed of maps, save the o
 - **Every map has a source.** A map someone found must say where it came from, who made it and its licence. A map someone made carries their confirmation that they hold the rights.
 - **Quality first.** Joining is by invite, and posting opens once a member has earned trust (karma) by taking part.
 - **AI is labelled.** Maps made with AI help are marked, and members choose to show, blur or hide them. Fully AI-generated maps aren't allowed.
+- **Browse by topic.** Each map has one type (how it was made) and up to 3 topics (what it is about: cities, rivers, transit, islands…). Explore lists the busiest topics as big words, each with a strip of its newest maps.
 - **Creators stay in control.** Uploaders keep ownership of their maps; Graticule only hosts and shows them. Anyone can file a copyright takedown at `/legal/takedown`.
 
 ![Explore](docs/images/explore.jpg)

@@ -88,7 +88,7 @@ export function NewMap({
     const r = await fetch(`/api/uploads/${id}/process`, { method: "POST" });
     const j = await r.json();
     if (!r.ok) return fail(j.error ?? "We couldn't process that file.");
-    setPreview(j.preview);
+    setPreview(safePreview(j.preview));
     setProcessed(true);
     if (j.duplicate) setDup(j.duplicate);
   }
@@ -498,4 +498,12 @@ export function NewMap({
       </Dialog>
     </div>
   );
+}
+
+/**
+ * The server sends the preview as one of our own paths (/api/media/…); anything else, such as a
+ * "javascript:" or another site's address, is dropped rather than put into the page.
+ */
+function safePreview(v: unknown): string | null {
+  return typeof v === "string" && /^\/(?!\/)[\w\-./%?=&]*$/.test(v) ? v : null;
 }

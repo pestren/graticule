@@ -1,10 +1,14 @@
 /**
  * Fetching a URL someone pasted (I16) without letting them reach our own network (SSRF):
  * https only, every hop's address checked against private ranges, at most 3 redirects,
- * 10 seconds, 50 MB.
+ * 10 seconds, 50 MB. The address is checked twice: once up front for a clear message, and again
+ * by the connection itself (PINNED below), so a name that resolves to a public address for the
+ * check and a private one a moment later (DNS rebinding) still can't get through.
  */
+import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
+import { Agent, fetch as undiciFetch } from "undici";
 
 export class FetchRefused extends Error {}
 
@@ -32,6 +36,25 @@ export function isPrivateAddress(ip: string): boolean {
   if (v6.startsWith("::ffff:")) return isPrivateAddress(v6.slice(7));
   return /^(fc|fd|fe8|fe9|fea|feb|ff)/.test(v6);
 }
+
+/**
+ * Every connection this module opens resolves its host through here, and refuses to connect when
+ * any address is private: the check happens on the exact address the socket will use.
+ */
+const PINNED = new Agent({
+  connect: {
+    lookup(hostname, options, cb) {
+      dnsLookup(hostname, { all: true }, (err, addrs: LookupAddress[]) => {
+        if (err) return cb(err, "", 0);
+        if (!addrs.length || addrs.some((a) => isPrivateAddress(a.address)))
+          return cb(new FetchRefused("That address isn't allowed."), "", 0);
+        if ((options as { all?: boolean }).all)
+          return (cb as unknown as (e: null, a: LookupAddress[]) => void)(null, addrs);
+        cb(null, addrs[0]!.address, addrs[0]!.family);
+      });
+    },
+  },
+});
 
 async function checkUrl(raw: string): Promise<URL> {
   let u: URL;
@@ -63,7 +86,8 @@ export async function safeFetch(
   try {
     let url = await checkUrl(raw);
     for (let hop = 0; ; hop++) {
-      const res = await fetch(url, {
+      const res = await undiciFetch(url, {
+        dispatcher: PINNED,
         redirect: "manual",
         signal: ctrl.signal,
         headers: {
@@ -95,6 +119,8 @@ export async function safeFetch(
     }
   } catch (e) {
     if (e instanceof FetchRefused) throw e;
+    if ((e as { cause?: unknown }).cause instanceof FetchRefused)
+      throw (e as { cause: FetchRefused }).cause;
     if ((e as Error).name === "AbortError")
       throw new FetchRefused("That link took too long to answer.");
     throw new FetchRefused("We couldn't fetch that link.");
