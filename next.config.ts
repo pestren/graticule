@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   // would undo static rendering; until then scripts are limited to our origin and Clerk.
   async headers() {
     const clerk =
-      "https://*.clerk.accounts.dev https://clerk.graticule.pestren.com https://challenges.cloudflare.com https://*.protect.clerk.com";
+      "https://*.clerk.accounts.dev https://clerk.graticule.pestren.com https://challenges.cloudflare.com https://*.protect.clerk.com https://*.protect.clerk.com:*";
     const media = process.env.R2_PUBLIC_MEDIA_URL
       ? new URL(process.env.R2_PUBLIC_MEDIA_URL).origin
       : "";
