@@ -135,9 +135,11 @@ export function EmailCode({ onBack }: { onBack: () => void }) {
   const primary =
     "h-14 w-full rounded-full bg-ink text-[17px] font-semibold text-white hover:bg-ink-2 disabled:opacity-60";
 
+  // The two forms carry different keys so React never reuses one's elements for the other: a
+  // reused button turned the "Use a different email" click into a submit that re-sent the code.
   if (!mode)
     return (
-      <form onSubmit={send} className="flex flex-col gap-3 text-left">
+      <form key="email" onSubmit={send} className="flex flex-col gap-3 text-left">
         <label htmlFor="auth-email" className="text-sm font-semibold">
           Email
         </label>
@@ -173,7 +175,7 @@ export function EmailCode({ onBack }: { onBack: () => void }) {
     );
 
   return (
-    <form onSubmit={verify} className="flex flex-col gap-3 text-left">
+    <form key="code" onSubmit={verify} className="flex flex-col gap-3 text-left">
       <p className="text-[15px] text-muted">
         We sent a 6-digit code to <strong className="text-ink">{email}</strong>. It may take a
         minute, and can land in spam.

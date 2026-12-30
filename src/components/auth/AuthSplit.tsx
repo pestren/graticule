@@ -124,7 +124,7 @@ const SCENES: Scene[] = [
 export function AuthSplit({ step = 1, children }: { step?: number; children: React.ReactNode }) {
   const scene = SCENES[Math.min(Math.max(step, 1), SCENES.length) - 1];
   return (
-    <div className="grid w-full flex-1 lg:min-h-[calc(100svh-1px)] lg:grid-cols-2">
+    <div className="grid w-full flex-1 lg:grid-cols-2">
       <main className="flex flex-col items-center bg-white px-6 pt-8 pb-10">
         <Link
           href="/"
@@ -144,7 +144,7 @@ export function AuthSplit({ step = 1, children }: { step?: number; children: Rea
       >
         <div
           key={step}
-          className={`absolute inset-0 m-auto animate-[fadein_.5s_ease] ${scene.frame}`}
+          className={`absolute inset-x-0 top-0 bottom-24 m-auto animate-[fadein_.5s_ease] ${scene.frame}`}
         >
           {scene.pics.map((p, i) => (
             <Image
