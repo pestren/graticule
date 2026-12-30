@@ -44,11 +44,7 @@ export function PublicHeader({ active, overlay }: { active?: HeaderTab; overlay?
         <NavLink href="/explore" active={active === "explore"}>
           Explore
         </NavLink>
-        <span className="hidden sm:inline">
-          <NavLink href="/channels" active={active === "channels"}>
-            Channels
-          </NavLink>
-        </span>
+        {/* Channels link comes back when /channels is built */}
       </nav>
       <Link href="/" className="hidden text-ink no-underline md:block">
         <Wordmark />
@@ -101,9 +97,7 @@ export function AppHeader({
         <NavLink href="/explore" active={active === "explore"}>
           Explore
         </NavLink>
-        <NavLink href="/channels" active={active === "channels"}>
-          Channels
-        </NavLink>
+        {/* Channels link comes back when /channels is built */}
       </nav>
       <div className="order-4 w-full lg:order-3 lg:w-auto lg:min-w-[260px] lg:flex-1">{search}</div>
       <div className="order-2 ml-auto flex items-center gap-2 lg:order-4 lg:ml-0 lg:gap-3">
