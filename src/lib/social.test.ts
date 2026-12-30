@@ -14,7 +14,7 @@ import {
   similarMaps,
   setLike,
 } from "./maps";
-import { act, queue } from "./moderation-queue";
+import { act, queue, recentlyRemoved } from "./moderation-queue";
 import { hit, LIMITS } from "./rate-limit";
 import {
   fileReport,
@@ -183,6 +183,10 @@ describe("reports and moderation (G8, J5, J1)", () => {
     expect(r.status).toBe("actioned");
     const log = await db.execute(sql`select action from mod_actions`);
     expect((log as unknown as { rows: Array<{ action: string }> }).rows[0].action).toBe("remove");
+    // it moves to "Removed — tell the poster", with what it was reported for
+    expect(await recentlyRemoved(db)).toMatchObject([
+      { slug: "map-6", reasons: ["spam"], handle: expect.any(String) },
+    ]);
     await expect(
       act(db, { id: B, role: "member" }, "dismiss", { type: "map", id: mapId(7) }),
     ).rejects.toThrow(/Moderators/);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui";
 import { modAction, takedownDone } from "./actions";
@@ -7,10 +8,13 @@ import { modAction, takedownDone } from "./actions";
 export function ModButtons({ kind, id }: { kind: "held" | "report" | "takedown"; id: string }) {
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
+  const router = useRouter();
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, done: string) =>
     start(async () => {
       const r = await fn();
       setMsg(r.ok ? done : (r.error ?? "Failed"));
+      // a removed map moves to "Removed — tell the poster"
+      if (r.ok) router.refresh();
     });
   if (msg) return <span className="text-sm font-semibold">{msg}</span>;
   return (

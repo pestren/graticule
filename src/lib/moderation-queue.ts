@@ -50,6 +50,7 @@ export async function queue(db: DB) {
           mediaKey: maps.mediaKey,
           status: maps.status,
           handle: users.handle,
+          email: users.email,
         })
         .from(maps)
         .innerJoin(users, eq(users.id, maps.ownerId))
@@ -67,6 +68,55 @@ export async function queue(db: DB) {
     held: held.map((m) => ({ ...m, image: mediaUrl(m.mediaKey) })),
     takedowns: notices,
   };
+}
+
+/**
+ * Maps a moderator removed in the last 30 days, with the poster's email and what they were
+ * reported for, so the moderator can write to them (there's no email system in the app).
+ */
+export async function recentlyRemoved(db: DB) {
+  const rows = await db
+    .select({
+      mapId: maps.id,
+      slug: maps.slug,
+      title: maps.title,
+      handle: users.handle,
+      email: users.email,
+      at: modActions.createdAt,
+      note: modActions.reason,
+    })
+    .from(modActions)
+    .innerJoin(maps, eq(maps.id, modActions.targetId))
+    .innerJoin(users, eq(users.id, maps.ownerId))
+    .where(
+      and(
+        eq(modActions.action, "remove"),
+        eq(modActions.targetType, "map"),
+        sql`${modActions.createdAt} > now() - interval '30 days'`,
+      ),
+    )
+    .orderBy(desc(modActions.createdAt))
+    .limit(50);
+  if (!rows.length) return [];
+  const why = await db
+    .select({
+      mapId: reports.targetId,
+      reasons: sql<string[]>`array_agg(distinct ${reports.reason})`,
+    })
+    .from(reports)
+    .where(
+      and(
+        eq(reports.targetType, "map"),
+        eq(reports.status, "actioned"),
+        inArray(
+          reports.targetId,
+          rows.map((r) => r.mapId),
+        ),
+      ),
+    )
+    .groupBy(reports.targetId);
+  const reasons = new Map(why.map((w) => [w.mapId, w.reasons]));
+  return rows.map((r) => ({ ...r, reasons: reasons.get(r.mapId) ?? [] }));
 }
 
 export type ModAction = "approve" | "reject" | "remove" | "dismiss";
