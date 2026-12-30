@@ -42,11 +42,11 @@ describe("sign-up steps", () => {
     u = await reload(u.id);
     expect(u).toMatchObject({ onboardingStep: STEP.username, invitedBy: INVITER });
 
-    expect(await submitHandle(db, u, "Ada.Maps")).toEqual({ ok: true });
+    expect(await submitHandle(db, u, "Ada.Mapguy")).toEqual({ ok: true });
     u = await reload(u.id);
     expect(u).toMatchObject({
-      handle: "ada.maps",
-      handleFold: "adamaps",
+      handle: "ada.mapguy",
+      handleFold: "adamapguy",
       onboardingStep: STEP.interests,
     });
 

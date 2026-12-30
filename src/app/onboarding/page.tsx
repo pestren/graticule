@@ -15,19 +15,35 @@ async function CurrentStep() {
   switch (v.onboardingStep) {
     case STEP.signedIn:
     case STEP.invite:
-      return <InviteStep initial={(await cookies()).get("g_invite")?.value ?? ""} />;
+      return (
+        <AuthSplit step={2}>
+          <InviteStep initial={(await cookies()).get("g_invite")?.value ?? ""} />
+        </AuthSplit>
+      );
     case STEP.username: {
       const guess = (v.email?.split("@")[0].split("+")[0] ?? "")
         .toLowerCase()
         .replace(/[^a-z0-9._]/g, "")
         .replace(/^[^a-z]+/, "")
-        .slice(0, 20);
-      return <UsernameStep initial={guess} />;
+        .slice(0, 14);
+      return (
+        <AuthSplit step={3}>
+          <UsernameStep initial={guess} />
+        </AuthSplit>
+      );
     }
     case STEP.interests:
-      return <InterestsStep />;
+      return (
+        <AuthSplit step={4}>
+          <InterestsStep />
+        </AuthSplit>
+      );
     case STEP.ai:
-      return <AiStep />;
+      return (
+        <AuthSplit step={5}>
+          <AiStep />
+        </AuthSplit>
+      );
     default:
       redirect("/home");
   }
@@ -35,12 +51,14 @@ async function CurrentStep() {
 
 export default function OnboardingPage() {
   return (
-    <AuthSplit>
-      <Suspense
-        fallback={<div className="h-[420px] w-full max-w-[420px] rounded-[22px] bg-paper-2" />}
-      >
-        <CurrentStep />
-      </Suspense>
-    </AuthSplit>
+    <Suspense
+      fallback={
+        <AuthSplit>
+          <div className="h-[420px] w-full max-w-[420px] rounded-[22px] bg-paper-2" />
+        </AuthSplit>
+      }
+    >
+      <CurrentStep />
+    </Suspense>
   );
 }

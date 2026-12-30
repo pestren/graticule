@@ -3,7 +3,7 @@ pre-commit:
   commands:
     secrets:
       glob: "*"
-      run: npx secretlint {staged_files}
+      run: npx secretlint --secretlintrc .github/secretlintrc.json --secretlintignore .github/secretlintignore {staged_files}
     format:
       glob: "*.{ts,tsx,js,mjs,mts,json,css,md}"
       exclude: "docs/**"

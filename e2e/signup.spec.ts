@@ -73,12 +73,12 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     await expect(page).toHaveURL(/\/onboarding/);
     await expect(page.getByText("Choose a username")).toBeVisible();
 
-    // step 3: look-alike refused with suggestions, then a free one
-    await page.getByLabel("Username").fill("rnapguy");
-    await expect(page.getByText("That's too close to an existing username.")).toBeVisible();
+    // step 3: too short a name part is refused with suggestions, then a free one (+ "mapguy")
+    await page.getByLabel("Username").fill("x");
+    await expect(page.getByText(/Pick at least 2 characters before/)).toBeVisible();
     await expect(page.getByText("Suggestions:")).toBeVisible();
-    await page.getByLabel("Username").fill(`tester${stamp}`);
-    await expect(page.getByText(`@tester${stamp} is available`)).toBeVisible();
+    await page.getByLabel("Username").fill(`t${stamp}`);
+    await expect(page.getByText(`@t${stamp}mapguy is available`)).toBeVisible();
     await page.getByRole("button", { name: "Next", exact: true }).click();
 
     // step 4: 3 picks max, the rest greyed out
@@ -99,7 +99,7 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     const [me] = await db
       .select()
       .from(users)
-      .where(eq(users.handle, `tester${stamp}`));
+      .where(eq(users.handle, `t${stamp}mapguy`));
     expect(me).toMatchObject({
       invitedBy: inviter.id,
       interests: ["historic", "orbit", "planet"],

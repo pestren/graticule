@@ -10,7 +10,7 @@
     "typecheck": "next typegen >/dev/null && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "secrets": "secretlint \"**/*\"",
+    "secrets": "secretlint --secretlintrc .github/secretlintrc.json --secretlintignore .github/secretlintignore \"**/*\"",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "prepare": "lefthook install || true",

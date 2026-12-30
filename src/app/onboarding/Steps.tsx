@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button, Input, Notice, cx } from "@/components/ui";
+import { HandleInput } from "@/components/ui/HandleInput";
+import { prefixOf, withSuffix } from "@/lib/handles-shared";
 import { INTEREST_GROUPS, MAP_TYPE_LABELS, type MapType } from "@/lib/map-types";
 import {
   aiPrefAction,
@@ -116,7 +118,7 @@ export function UsernameStep({ initial }: { initial: string }) {
     if (!value.trim()) return;
     let stale = false; // a slow answer for an older value must not overwrite the current one
     const t = setTimeout(() => {
-      checkHandleAction(value)
+      checkHandleAction(withSuffix(value))
         .then((r) => !stale && setCheck(r))
         .catch(() => !stale && setCheck(null));
     }, 300);
@@ -133,7 +135,7 @@ export function UsernameStep({ initial }: { initial: string }) {
     e.preventDefault();
     setError(null);
     start(async () => {
-      const r = await handleAction(value);
+      const r = await handleAction(withSuffix(value));
       if (!r.ok) {
         setError(r.error);
         if (r.suggestions)
@@ -149,20 +151,15 @@ export function UsernameStep({ initial }: { initial: string }) {
       <Progress step={3} />
       <Card title="Choose a username" sub="This is how others will find you">
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <Input
-            label="Username"
+          <HandleInput
             value={value}
-            onChange={(e) => {
-              setValue(e.target.value.toLowerCase());
+            onChange={(v) => {
+              setValue(v);
               setError(null);
               setCheck(null);
             }}
-            maxLength={20}
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
             error={shown ?? undefined}
-            hint="3–20 characters: a–z, 0–9, . and _ · starts with a letter · no look-alikes of other names"
+            hint="Every username ends in mapguy. Type your part: a–z, 0–9, . and _, starting with a letter."
           />
           {check?.ok && (
             <p className="-mt-2 text-sm font-medium text-ok-ink">@{check.handle} is available</p>
@@ -174,7 +171,7 @@ export function UsernameStep({ initial }: { initial: string }) {
                 <button
                   key={s}
                   type="button"
-                  onClick={() => setValue(s)}
+                  onClick={() => setValue(prefixOf(s))}
                   className="rounded-full border border-line px-3 py-1 font-medium hover:border-ink"
                 >
                   {s}

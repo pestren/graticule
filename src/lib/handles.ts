@@ -3,10 +3,14 @@
  * 3–20 chars of a–z 0–9 . _, starts with a letter, no doubled or mixed separators, can't end with ".".
  * Case-insensitive. 1–2 letter handles are reserved; 3-letter handles are held back for later release.
  * Reserved and offensive words are blocked, and so are look-alikes of existing handles.
+ * Every new handle is [name]mapguy (2026-12-30), e.g. orbitmapguy, centurymapguy.
  */
 import { and, eq, gt, isNull, ne, or } from "drizzle-orm";
 import type { DB } from "@/db";
 import { reservedHandles, users } from "@/db/schema";
+import { HANDLE_PREFIX_MAX, HANDLE_SUFFIX, prefixOf, withSuffix } from "./handles-shared";
+
+export { HANDLE_PREFIX_MAX, HANDLE_SUFFIX, prefixOf, withSuffix };
 
 export type HandleProblem =
   | "too_short"
@@ -18,7 +22,8 @@ export type HandleProblem =
   | "held_short"
   | "reserved"
   | "taken"
-  | "looks_like_taken";
+  | "looks_like_taken"
+  | "needs_suffix";
 
 export const HANDLE_MESSAGES: Record<HandleProblem, string> = {
   too_short: "At least 3 characters.",
@@ -31,7 +36,15 @@ export const HANDLE_MESSAGES: Record<HandleProblem, string> = {
   reserved: "That username is reserved.",
   taken: "That username is taken.",
   looks_like_taken: "That's too close to an existing username.",
+  needs_suffix: `Pick at least 2 characters before “${HANDLE_SUFFIX}”, like orbit${HANDLE_SUFFIX}.`,
 };
+
+/** New handles must be [2+ chars]mapguy. */
+export function suffixProblem(handle: string): HandleProblem | null {
+  return handle.endsWith(HANDLE_SUFFIX) && handle.length >= HANDLE_SUFFIX.length + 2
+    ? null
+    : "needs_suffix";
+}
 
 /** Words nobody can register: our own routes and brand, staff-sounding names, and a short offensive list. */
 const RESERVED = new Set([
@@ -163,8 +176,14 @@ export type HandleCheck =
 /** Full check for the live username field. `selfId` lets people keep their own handle. */
 export async function checkHandle(db: DB, raw: string, selfId?: string): Promise<HandleCheck> {
   const handle = raw.trim().toLowerCase();
+  if (selfId) {
+    // people keep the handle they already have, even from before the mapguy rule
+    const [me] = await db.select({ h: users.handle }).from(users).where(eq(users.id, selfId));
+    if (me?.h === handle) return { ok: true, handle };
+  }
   const problem =
     handleShapeProblem(handle) ??
+    suffixProblem(handle) ??
     (isReservedWord(handle) ? "reserved" : null) ??
     (await dbProblem(db, handle, selfId));
   if (!problem) return { ok: true, handle };
@@ -204,30 +223,29 @@ async function dbProblem(db: DB, handle: string, selfId?: string): Promise<Handl
   return null;
 }
 
-/** Three free alternatives built from what the person typed. */
+/** Three free alternatives built from what the person typed, all ending in mapguy. */
 export async function suggestHandles(db: DB, wanted: string, selfId?: string): Promise<string[]> {
-  let base = wanted
-    .toLowerCase()
+  let base = prefixOf(wanted.toLowerCase())
     .replace(/[^a-z0-9._]/g, "")
     .replace(/[._]{2,}/g, ".")
     .replace(/^[^a-z]+/, "")
-    .replace(/\.$/, "");
-  if (base.length < 4) base = (base + "maps").slice(0, 8);
-  base = base.slice(0, 14);
+    .replace(/[._]+$/, "");
+  if (base.length < 2) base = "map";
+  base = base.slice(0, HANDLE_PREFIX_MAX - 3);
   const year = new Date().getFullYear() % 100;
-  const candidates = [
-    `${base}.maps`,
-    `${base}_atlas`,
+  const prefixes = [
+    `${base}.`,
+    `${base}_`,
     `${base}${year}`,
-    `the.${base}`,
-    `${base}.carto`,
-    `${base}_geo`,
+    `the${base}`,
+    `${base}geo`,
     ...Array.from({ length: 6 }, (_, i) => `${base}${(i + 2) * 7}`),
   ];
   const out: string[] = [];
-  for (const c of candidates) {
+  for (const p of prefixes) {
     if (out.length === 3) break;
-    if (handleShapeProblem(c) || isReservedWord(c)) continue;
+    const c = withSuffix(p.slice(0, HANDLE_PREFIX_MAX));
+    if (handleShapeProblem(c) || suffixProblem(c) || isReservedWord(c)) continue;
     if (!(await dbProblem(db, c, selfId))) out.push(c);
   }
   return out;

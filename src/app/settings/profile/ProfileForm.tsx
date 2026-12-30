@@ -1,5 +1,8 @@
 "use client";
 
+import { HandleInput } from "@/components/ui/HandleInput";
+import { prefixOf, withSuffix } from "@/lib/handles-shared";
+
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Avatar, Button, Input, Notice, Textarea, Toggle, useToast } from "@/components/ui";
@@ -15,7 +18,7 @@ export function ProfileForm(p: {
   handleLocked: string | null;
 }) {
   const [name, setName] = useState(p.name);
-  const [handle, setHandle] = useState(p.handle);
+  const [handle, setHandle] = useState(prefixOf(p.handle));
   const [bio, setBio] = useState(p.bio);
   const [link, setLink] = useState(p.link);
   const [err, setErr] = useState("");
@@ -63,7 +66,13 @@ export function ProfileForm(p: {
           e.preventDefault();
           setErr("");
           start(async () => {
-            const r = await saveProfileAction({ displayName: name, handle, bio, linkUrl: link });
+            const r = await saveProfileAction({
+              displayName: name,
+              // unchanged → send the current handle, so older handles without "mapguy" stay
+              handle: handle === prefixOf(p.handle) ? p.handle : withSuffix(handle),
+              bio,
+              linkUrl: link,
+            });
             if (!r.ok) return setErr(r.error);
             toast("Profile saved");
             router.refresh();
@@ -71,8 +80,7 @@ export function ProfileForm(p: {
         }}
       >
         <Input label="Name" maxLength={50} value={name} onChange={(e) => setName(e.target.value)} />
-        <Input
-          label="Username"
+        <HandleInput
           hint={
             p.handleLocked
               ? `Can change again on ${p.handleLocked}`
@@ -80,7 +88,7 @@ export function ProfileForm(p: {
           }
           value={handle}
           disabled={!!p.handleLocked}
-          onChange={(e) => setHandle(e.target.value.toLowerCase())}
+          onChange={setHandle}
         />
         <Textarea
           label="Bio"

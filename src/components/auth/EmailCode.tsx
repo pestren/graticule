@@ -30,6 +30,8 @@ const friendly = (e: Err) => {
     case "too_many_requests":
       return "Too many tries. Wait a minute and try again.";
     default:
+      if (/too many/i.test(e?.errors?.[0]?.message ?? e?.message ?? ""))
+        return "Too many codes were asked for. Wait about 10 minutes, or use Continue with Google.";
       return (
         e?.errors?.[0]?.longMessage ?? e?.longMessage ?? "Something went wrong. Please try again."
       );
@@ -78,6 +80,9 @@ export function EmailCode({ onBack }: { onBack: () => void }) {
     setError(null);
     setBusy(true);
     try {
+      // start clean: a half-finished attempt with an earlier email must not leak into this one
+      await signIn.reset();
+      await signUp.reset();
       let r = await signIn.emailCode.sendCode({ emailAddress: email.trim() });
       if (!r.error && signIn.protectCheck) {
         const p = await passProtect(signIn as unknown as Checked, protectBox.current);
@@ -199,6 +204,8 @@ export function EmailCode({ onBack }: { onBack: () => void }) {
       <button
         type="button"
         onClick={() => {
+          void signIn.reset();
+          void signUp.reset();
           setMode(null);
           setCode("");
           setError(null);

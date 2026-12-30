@@ -57,9 +57,17 @@ beforeAll(async () => {
     handle: "mapguy",
     handleFold: foldHandle("mapguy"),
   });
-  await db
-    .insert(reservedHandles)
-    .values({ handle: "oldname", reason: "released", heldUntil: new Date(Date.now() + 864e5) });
+  await db.insert(users).values({
+    id: "0190f000-0000-7000-8000-000000000003",
+    clerkUserId: "u3",
+    handle: "orbitmapguy",
+    handleFold: foldHandle("orbitmapguy"),
+  });
+  await db.insert(reservedHandles).values({
+    handle: "oldnamemapguy",
+    reason: "released",
+    heldUntil: new Date(Date.now() + 864e5),
+  });
 }, 120_000);
 
 describe("handle shape", () => {
@@ -74,26 +82,39 @@ describe("reserved words", () => {
 
 describe("against the database", () => {
   it("taken, ignoring case", async () =>
-    expect(await checkHandle(db, "MAPGUY")).toMatchObject({ ok: false, problem: "taken" }));
+    expect(await checkHandle(db, "ORBITMAPGUY")).toMatchObject({ ok: false, problem: "taken" }));
+  it("new handles must be [2+ chars]mapguy", async () => {
+    for (const h of ["sanborn.fan", "xmapguy", "mapguy", "mapguyorbit"])
+      expect(await checkHandle(db, h)).toMatchObject({ ok: false, problem: "needs_suffix" });
+  });
   it("look-alikes are blocked", async () => {
-    for (const h of ["rnapguy", "map.guy", "mapguyy", "m4pguy"]) {
+    for (const h of ["orbit.mapguy", "orbittmapguy", "orb1tmapguy", "orbit_mapguy"]) {
       expect(await checkHandle(db, h)).toMatchObject({ ok: false, problem: "looks_like_taken" });
     }
   });
   it("an old handle is held for 30 days", async () =>
-    expect(await checkHandle(db, "oldname")).toMatchObject({ ok: false, problem: "reserved" }));
+    expect(await checkHandle(db, "oldnamemapguy")).toMatchObject({
+      ok: false,
+      problem: "reserved",
+    }));
   it("you can keep your own handle", async () =>
     expect(await checkHandle(db, "mapguy", "0190f000-0000-7000-8000-000000000001")).toEqual({
       ok: true,
       handle: "mapguy",
     }));
   it("a free handle passes", async () =>
-    expect(await checkHandle(db, "sanborn.fan")).toEqual({ ok: true, handle: "sanborn.fan" }));
-  it("gives 3 valid, free suggestions", async () => {
-    const r = await checkHandle(db, "mapguy");
+    expect(await checkHandle(db, "Sanborn.MapGuy")).toEqual({
+      ok: true,
+      handle: "sanborn.mapguy",
+    }));
+  it("gives 3 valid, free suggestions, all ending in mapguy", async () => {
+    const r = await checkHandle(db, "orbitmapguy");
     if (r.ok) throw new Error("expected a problem");
     expect(r.suggestions).toHaveLength(3);
-    for (const s of r.suggestions) expect(await checkHandle(db, s)).toMatchObject({ ok: true });
+    for (const s of r.suggestions) {
+      expect(s.endsWith("mapguy")).toBe(true);
+      expect(await checkHandle(db, s)).toMatchObject({ ok: true });
+    }
   });
   it("the database rejects a second look-alike even if the app check is skipped", async () => {
     await expect(
