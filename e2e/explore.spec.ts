@@ -36,7 +36,7 @@ test("signed-out Explore shows 20 maps and never opens a map page", async ({ pag
   await expect(page).toHaveURL(/\/explore$/);
 
   // every page has the footer, with the link to contribute on GitHub
-  await expect(page.getByRole("link", { name: "Contribute on GitHub" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Contribute" })).toHaveAttribute(
     "href",
     "https://github.com/pestren/graticule",
   );
