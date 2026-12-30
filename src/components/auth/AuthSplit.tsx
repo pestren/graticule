@@ -10,15 +10,17 @@ export function AuthSplit({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid w-full flex-1 lg:min-h-[calc(100svh-1px)] lg:grid-cols-2">
       <main className="flex flex-col items-center bg-white px-6 pt-8 pb-10">
-        <Link href="/" aria-label="Graticule home" className="rounded-full p-1">
-          <Logo size={34} />
+        <Link
+          href="/"
+          aria-label="Graticule home"
+          className="flex items-center gap-2.5 text-ink no-underline"
+        >
+          <Logo size={32} />
+          <Wordmark />
         </Link>
         <div className="flex w-full flex-1 flex-col items-center justify-center py-10">
           {children}
         </div>
-        <Link href="/" className="text-ink no-underline" tabIndex={-1} aria-hidden="true">
-          <Wordmark />
-        </Link>
       </main>
       <aside
         aria-label="The south bay, 1961 and today"
