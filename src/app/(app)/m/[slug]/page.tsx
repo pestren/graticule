@@ -24,6 +24,7 @@ import {
 import { mediaUrl } from "@/lib/media";
 import { STEP } from "@/lib/users";
 import { getViewer } from "@/lib/viewer";
+import { myCommentVotes } from "@/lib/votes";
 import { Comments } from "./CommentForm";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://graticule.pestren.com";
@@ -112,6 +113,11 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
     listComments(db, map.id),
     similarMaps(db, map, 12),
   ]);
+  const myVotes = await myCommentVotes(
+    db,
+    viewer.id,
+    comments.map((c) => c.id),
+  );
   const typeLabel = MAP_TYPE_LABELS[map.type as MapType] ?? map.type;
   const blur = map.aiLabel === "assisted" && viewer.aiPref === "blur";
   const ownerName = owner.handle ?? "someone";
@@ -290,6 +296,9 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
                 body: c.body,
                 handle: c.handle,
                 avatarUrl: c.avatarUrl,
+                score: c.score,
+                voted: myVotes.has(c.id),
+                mine: c.authorId === viewer.id,
               }))}
               me={{ handle: viewer.handle, avatarUrl: viewer.avatarUrl }}
             />

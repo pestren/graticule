@@ -207,6 +207,17 @@ describe("reports and moderation (G8, J5, J1)", () => {
     expect(r.status).toBe("actioned");
     const log = await db.execute(sql`select action from mod_actions`);
     expect((log as unknown as { rows: Array<{ action: string }> }).rows[0].action).toBe("remove");
+    // the poster is told in the app
+    const [owner] = await db
+      .select({ o: maps.ownerId })
+      .from(maps)
+      .where(eq(maps.id, mapId(6)));
+    expect(
+      await db
+        .select({ kind: notifications.kind, mapId: notifications.mapId })
+        .from(notifications)
+        .where(eq(notifications.userId, owner.o)),
+    ).toContainEqual({ kind: "map_removed", mapId: mapId(6) });
     // it moves to "Removed — tell the poster", with what it was reported for
     expect(await recentlyRemoved(db)).toMatchObject([
       { slug: "map-6", reasons: ["spam"], handle: expect.any(String) },

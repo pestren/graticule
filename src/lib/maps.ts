@@ -279,6 +279,7 @@ export async function listComments(db: DB, mapId: string, limit = 50) {
       .select({
         id: comments.id,
         body: comments.body,
+        score: comments.score,
         createdAt: comments.createdAt,
         authorId: comments.authorId,
         handle: users.handle,

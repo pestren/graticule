@@ -147,7 +147,15 @@ export async function act(
         .insert(activity)
         .values({ id: newId(), actorId: m.ownerId, verb: "posted", mapId: target.id });
   }
-  if (action === "remove" && target.type === "map") await deleteMap(db, mod, target.id);
+  if (action === "remove" && target.type === "map") {
+    const [m] = await db.select({ ownerId: maps.ownerId }).from(maps).where(eq(maps.id, target.id));
+    await deleteMap(db, mod, target.id);
+    // tell the poster in the app: what happened and how to challenge it (24 hours, by email)
+    if (m && m.ownerId !== mod.id)
+      await db
+        .insert(notifications)
+        .values({ id: newId(), userId: m.ownerId, kind: "map_removed", mapId: target.id });
+  }
   if (action === "remove" || action === "dismiss") {
     const closed = await db
       .update(reports)

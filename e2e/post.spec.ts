@@ -39,7 +39,7 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
   test.skip(!process.env.CLERK_SECRET_KEY || !process.env.DATABASE_URL, "needs .env.local");
   const db = getDb();
   const [seeded] = await db
-    .select({ id: maps.id, slug: maps.slug })
+    .select({ id: maps.id, slug: maps.slug, ownerId: maps.ownerId })
     .from(maps)
     .where(eq(maps.status, "ready"))
     .limit(1);
@@ -167,6 +167,51 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
     await db
       .delete(comments)
       .where(and(eq(comments.authorId, meId), like(comments.body, "second note%")));
+
+    // karma from others: upvote someone else's comment (+2 to them, once), never my own
+    const fanComment = newId();
+    await db.insert(comments).values({
+      id: fanComment,
+      mapId: seeded.id,
+      authorId: followerId,
+      body: `fan note ${stamp}`,
+    });
+    await page.reload();
+    const rowOf = (text: string) =>
+      page.getByTestId("comment-body").filter({ hasText: text }).locator("xpath=ancestor::li[1]");
+    const fanRow = rowOf(`fan note ${stamp}`);
+    await fanRow.getByRole("button", { name: "Upvote" }).click();
+    await expect(fanRow.getByRole("button", { name: "Remove upvote" })).toHaveText("▲ 1");
+    await expect
+      .poll(async () => (await db.select().from(users).where(eq(users.id, followerId)))[0].karma)
+      .toBe(2);
+    await page.reload();
+    await expect(fanRow.getByRole("button", { name: "Remove upvote" })).toHaveText("▲ 1");
+    // my own comment has a count but no button
+    const myRow = rowOf("<b>bold</b>").last(); // earlier runs left the same text
+    await expect(myRow).toContainText("▲ 0");
+    await expect(myRow.getByRole("button", { name: /Upvote/ })).toHaveCount(0);
+    await db.delete(comments).where(eq(comments.id, fanComment));
+
+    // follow a public collection of someone else's: the count goes up and survives a reload
+    const [pubCol] = await db
+      .select({ slug: collections.slug, id: collections.id })
+      .from(collections)
+      .where(and(eq(collections.ownerId, seeded.ownerId), eq(collections.visibility, "public")))
+      .limit(1);
+    await page.goto(`/c/${pubCol.slug}`);
+    // click once the page's scripts are running (a click before that is just a plain button)
+    await expect(async () => {
+      const b = page.getByRole("button", { name: "Follow collection" });
+      if (await b.isVisible()) await b.click();
+      await expect(page.getByRole("button", { name: "Following" })).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 20_000 });
+    await expect(page.getByText("1 follower", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Following" })).toBeVisible();
+    await page.getByRole("button", { name: "Following" }).click();
+    await expect(page.getByRole("button", { name: "Follow collection" })).toBeVisible();
+    await page.goto(`/m/${seeded.slug}`);
 
     // G8: report with a reason; thanks state; a row is stored once
     await page.getByRole("button", { name: "More" }).click();

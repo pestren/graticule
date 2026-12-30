@@ -71,6 +71,13 @@
       "when": 1798627057890,
       "tag": "0009_topics",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798645676040,
+      "tag": "0010_comment_votes_collection_follows",
+      "breakpoints": true
     }
   ]
 }

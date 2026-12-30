@@ -21,6 +21,7 @@ import { getViewer } from "@/lib/viewer";
 import { audit } from "@/lib/audit";
 import { editMap } from "@/lib/posting";
 import { award } from "@/lib/karma";
+import { setCollectionFollow, setCommentVote } from "@/lib/votes";
 
 /** +1 karma for a day with a save or a comment (paid once a day). */
 const streak = (userId: string) =>
@@ -120,6 +121,22 @@ export async function deleteMapAction(mapId: string) {
     const v = await member();
     await deleteMap(getDb(), v, mapId);
     await audit(getDb(), v.id, "map_deleted", { mapId });
+  });
+}
+
+export async function commentVoteAction(commentId: string, on: boolean) {
+  return run(async () => {
+    const v = await member();
+    await enforce(getDb(), "save", v.id);
+    return setCommentVote(getDb(), v.id, commentId, on === true);
+  });
+}
+
+export async function collectionFollowAction(collectionId: string, on: boolean) {
+  return run(async () => {
+    const v = await member();
+    if (on) await enforce(getDb(), "follow", v.id);
+    return setCollectionFollow(getDb(), v.id, collectionId, on === true);
   });
 }
 

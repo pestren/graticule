@@ -329,7 +329,7 @@ export const notifications = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id),
-    kind: text("kind").notNull(), // followed | followed_back | saved_your_map | report_outcome | invite_joined
+    kind: text("kind").notNull(), // followed | followed_back | saved_your_map | report_outcome | invite_joined | map_removed
     actorId: uuid("actor_id").references(() => users.id),
     mapId: uuid("map_id"),
     readAt: timestamp("read_at", { withTimezone: true }),
@@ -376,6 +376,39 @@ export const comments = pgTable(
 );
 
 /* ---------- Karma: append-only ledger ---------- */
+
+/** One upvote per person per comment (F3). comments.score is the cached count. */
+export const commentVotes = pgTable(
+  "comment_votes",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    commentId: uuid("comment_id")
+      .notNull()
+      .references(() => comments.id, { onDelete: "cascade" }),
+    createdAt: created(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.commentId] })],
+);
+
+/** Following a collection: one row per person per collection; collections.followerCount caches it. */
+export const collectionFollows = pgTable(
+  "collection_follows",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    collectionId: uuid("collection_id")
+      .notNull()
+      .references(() => collections.id, { onDelete: "cascade" }),
+    createdAt: created(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.collectionId] }),
+    index("collection_follows_collection").on(t.collectionId),
+  ],
+);
 
 export const karmaEvents = pgTable(
   "karma_events",

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { commentAction } from "@/app/actions/social";
+import { commentAction, commentVoteAction } from "@/app/actions/social";
 import { Avatar, Button, Notice, Textarea } from "@/components/ui";
 import { linkify } from "@/lib/linkify";
 
@@ -11,7 +11,59 @@ export type CommentItem = {
   body: string;
   handle: string | null;
   avatarUrl: string | null;
+  score: number;
+  voted: boolean;
+  mine: boolean;
 };
+
+/** ▲ and the count. Your own comments show the count only; one request at a time. */
+function Upvote({ c }: { c: CommentItem }) {
+  const [voted, setVoted] = useState(c.voted);
+  const [score, setScore] = useState(c.score);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  if (c.mine)
+    return (
+      <span className="text-xs text-faint tabular-nums" aria-label={`${score} upvotes`}>
+        ▲ {score}
+      </span>
+    );
+  return (
+    <span className="inline-flex items-center gap-2">
+      <button
+        type="button"
+        aria-pressed={voted}
+        aria-label={voted ? "Remove upvote" : "Upvote"}
+        aria-busy={busy}
+        onClick={async () => {
+          if (busy) return;
+          const want = !voted;
+          setBusy(true);
+          setErr("");
+          setVoted(want);
+          setScore((n) => Math.max(0, n + (want ? 1 : -1)));
+          const r = await commentVoteAction(c.id, want);
+          setBusy(false);
+          if (r.ok && r.data) {
+            setVoted(r.data.voted);
+            setScore(r.data.score);
+          } else {
+            setVoted(!want);
+            setScore((n) => Math.max(0, n + (want ? -1 : 1)));
+            if (!r.ok) setErr(r.error);
+          }
+        }}
+        className={
+          "inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold tabular-nums " +
+          (voted ? "border-ink bg-ink text-white" : "border-line text-muted hover:text-ink")
+        }
+      >
+        ▲ {score}
+      </button>
+      {err && <span className="text-xs text-pink-ink">{err}</span>}
+    </span>
+  );
+}
 
 function CommentBody({ body }: { body: string }) {
   return (
@@ -68,6 +120,9 @@ export function Comments({
             <div className="min-w-0 text-[15px]">
               <b>@{c.handle}</b>
               <CommentBody body={c.body} />
+              <div className="mt-1">
+                <Upvote c={c} />
+              </div>
             </div>
           </li>
         ))}
@@ -84,7 +139,14 @@ export function Comments({
             if (!r.ok || !r.data) return setErr(r.ok ? "Something went wrong." : r.error);
             setMine((m) => [
               ...m,
-              { id: r.data!, body: text.replace(/\r\n/g, "\n").trim(), ...me },
+              {
+                id: r.data!,
+                body: text.replace(/\r\n/g, "\n").trim(),
+                ...me,
+                score: 0,
+                voted: false,
+                mine: true,
+              },
             ]);
             setBody("");
             router.refresh();

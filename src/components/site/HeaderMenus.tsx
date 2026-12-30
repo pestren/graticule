@@ -118,6 +118,17 @@ const ago = (iso: string) => {
   if (s < 86400) return `${Math.round(s / 3600)}h`;
   return `${Math.round(s / 86400)}d`;
 };
+/** Notices from Graticule itself (no person behind them): shown with the pin, in full. */
+const SYSTEM = new Set(["report_outcome", "map_removed"]);
+const APPEAL_EMAIL = "core@pestren.com";
+const until = (iso: string) =>
+  new Date(new Date(iso).getTime() + 24 * 3600e3).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
 const noteText = (n: Note) =>
   n.kind === "followed_back"
     ? "Followed you back"
@@ -127,7 +138,9 @@ const noteText = (n: Note) =>
         ? "Joined Graticule with your invite"
         : n.kind === "saved_your_map"
           ? `Saved ${n.mapTitle ?? "your map"}`
-          : "Update on your report";
+          : n.kind === "map_removed"
+            ? `Your map “${n.mapTitle ?? "a map"}” was reported and removed for breaking the Community Guidelines.`
+            : "Update on your report: thanks, a moderator looked at it.";
 
 function FollowButton({ userId, initial }: { userId: string; initial: boolean }) {
   const [on, setOn] = useState(initial);
@@ -214,12 +227,36 @@ export function Notifications({
         <ul className="flex flex-col gap-1">
           {notes.slice(0, 8).map((n) => (
             <li key={n.id} className="flex items-center gap-3 rounded-2xl px-2 py-2">
-              <Avatar name={n.handle ?? "?"} src={n.avatarUrl ?? undefined} size={40} />
+              {SYSTEM.has(n.kind) ? (
+                <Avatar name="Graticule" src="/seed/ogmapfolk.png" size={40} />
+              ) : (
+                <Avatar name={n.handle ?? "?"} src={n.avatarUrl ?? undefined} size={40} />
+              )}
               <span className="min-w-0 flex-1 text-sm">
-                <b>@{n.handle ?? "someone"}</b> <span className="text-faint">· {ago(n.at)}</span>
-                <span className="block truncate text-muted">
-                  {n.mapSlug ? <Link href={`/m/${n.mapSlug}`}>{noteText(n)}</Link> : noteText(n)}
-                </span>
+                <b>{SYSTEM.has(n.kind) ? "Graticule" : `@${n.handle ?? "someone"}`}</b>{" "}
+                <span className="text-faint">· {ago(n.at)}</span>
+                {SYSTEM.has(n.kind) ? (
+                  <span className="block text-muted">
+                    {noteText(n)}
+                    {n.kind === "map_removed" && (
+                      <>
+                        {" "}
+                        To challenge this, email{" "}
+                        <a
+                          href={`mailto:${APPEAL_EMAIL}?subject=${encodeURIComponent(`Challenge: ${n.mapTitle ?? "removed map"}`)}`}
+                          className="font-semibold text-ink underline"
+                        >
+                          {APPEAL_EMAIL}
+                        </a>{" "}
+                        by {until(n.at)}.
+                      </>
+                    )}
+                  </span>
+                ) : (
+                  <span className="block truncate text-muted">
+                    {n.mapSlug ? <Link href={`/m/${n.mapSlug}`}>{noteText(n)}</Link> : noteText(n)}
+                  </span>
+                )}
               </span>
               {n.actorId &&
                 (n.kind === "followed" ||
