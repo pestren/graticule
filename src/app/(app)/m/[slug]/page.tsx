@@ -24,7 +24,7 @@ import {
 import { mediaUrl } from "@/lib/media";
 import { STEP } from "@/lib/users";
 import { getViewer } from "@/lib/viewer";
-import { CommentForm } from "./CommentForm";
+import { Comments } from "./CommentForm";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://graticule.pestren.com";
 
@@ -282,40 +282,17 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
               )}
             </div>
 
-            <div>
-              <h2 className="mb-3 font-semibold">Comments · {comments.length}</h2>
-              <ul className="mb-4 flex flex-col gap-4">
-                {comments.map((c) => (
-                  <li key={c.id} className="flex gap-3">
-                    <Avatar name={c.handle ?? "?"} src={c.avatarUrl ?? undefined} size={36} />
-                    <div className="min-w-0 text-[15px]">
-                      <b>@{c.handle}</b>
-                      <p
-                        className="break-words whitespace-pre-line text-ink-2"
-                        data-testid="comment-body"
-                      >
-                        {linkify(c.body).map((p, i) =>
-                          p.href ? (
-                            <a
-                              key={i}
-                              href={p.href}
-                              rel="nofollow ugc noopener"
-                              target="_blank"
-                              className="underline"
-                            >
-                              {p.text}
-                            </a>
-                          ) : (
-                            <span key={i}>{p.text}</span>
-                          ),
-                        )}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <CommentForm mapId={map.id} slug={map.slug} />
-            </div>
+            <Comments
+              mapId={map.id}
+              slug={map.slug}
+              initial={comments.map((c) => ({
+                id: c.id,
+                body: c.body,
+                handle: c.handle,
+                avatarUrl: c.avatarUrl,
+              }))}
+              me={{ handle: viewer.handle, avatarUrl: viewer.avatarUrl }}
+            />
           </section>
         </div>
 

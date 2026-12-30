@@ -19,7 +19,8 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx --tsconfig tsconfig.json scripts/seed.mts",
     "db:topics": "tsx --tsconfig tsconfig.json scripts/backfill-topics.mts",
-    "db:rename-suffix": "tsx --tsconfig tsconfig.json scripts/rename-suffix.mts"
+    "db:rename-suffix": "tsx --tsconfig tsconfig.json scripts/rename-suffix.mts",
+    "db:house-account": "tsx --tsconfig tsconfig.json scripts/house-account.mts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",

@@ -2,7 +2,7 @@
  * Our `users` row for a Clerk account. Created on first sign-in (and by the Clerk webhook, whichever
  * comes first), so the app never depends on the webhook arriving.
  */
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { DB } from "@/db";
 import { users, webhookEvents } from "@/db/schema";
 import { audit } from "./audit";
@@ -49,10 +49,26 @@ export async function upsertUser(db: DB, p: ClerkProfile): Promise<User> {
         email: sql`coalesce(excluded.email, ${users.email})`,
         avatarUrl: sql`coalesce(${users.avatarUrl}, excluded.avatar_url)`,
         displayName: sql`coalesce(${users.displayName}, excluded.display_name)`,
+        // an email added to GRATICULE_ADMIN_EMAILS later still makes that account an admin at its
+        // next sign-in (never the other way round: removing one is done by hand)
+        ...(isAdmin
+          ? { role: sql`case when ${users.role} = 'member' then 'admin' else ${users.role} end` }
+          : {}),
       },
     })
     .returning();
   return row;
+}
+
+/** A member whose email is on the admin list (added after they joined) becomes an admin. */
+export async function promoteListedAdmin(db: DB, u: User): Promise<User> {
+  if (u.role !== "member" || !u.email || !adminEmails().has(u.email.toLowerCase())) return u;
+  const [row] = await db
+    .update(users)
+    .set({ role: "admin" })
+    .where(and(eq(users.id, u.id), eq(users.role, "member")))
+    .returning();
+  return row ?? u;
 }
 
 export async function userByClerkId(db: DB, clerkUserId: string): Promise<User | undefined> {

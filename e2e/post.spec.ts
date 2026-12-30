@@ -154,6 +154,19 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
         async () => (await db.select().from(comments).where(eq(comments.authorId, meId))).length,
       )
       .toBe(1);
+    // the box is empty and ready, the count went up, and the comment is still there after a reload
+    await expect(page.getByPlaceholder("Add a comment")).toHaveValue("");
+    await expect(page.getByRole("heading", { name: /^Comments · \d+$/ })).toContainText(/· [1-9]/);
+    const second = `second note ${stamp}`;
+    await page.getByPlaceholder("Add a comment").fill(second);
+    await page.getByRole("button", { name: "Comment", exact: true }).click();
+    // it shows at once (no waiting for the page), and stays after a reload
+    await expect(page.getByTestId("comment-body").filter({ hasText: second })).toHaveCount(1);
+    await page.reload();
+    await expect(page.getByTestId("comment-body").filter({ hasText: second })).toHaveCount(1);
+    await db
+      .delete(comments)
+      .where(and(eq(comments.authorId, meId), like(comments.body, "second note%")));
 
     // G8: report with a reason; thanks state; a row is stored once
     await page.getByRole("button", { name: "More" }).click();

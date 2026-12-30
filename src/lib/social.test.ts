@@ -5,6 +5,7 @@ import { comments, maps, mapSources, notifications, reports, users } from "@/db/
 import { testDb } from "@/test/pglite";
 import {
   addComment,
+  listComments,
   createCollection,
   getMap,
   linkify,
@@ -134,6 +135,29 @@ describe("map page (F1–F4)", () => {
       { text: "." },
     ]);
     await expect(addComment(db, B, mapId(4), "x".repeat(1001))).rejects.toThrow(/1000/);
+  });
+
+  it("each comment is saved to its own map, and the newest always show past 50 (F3)", async () => {
+    const ids: string[] = [];
+    for (let i = 1; i <= 55; i++) {
+      ids.push(await addComment(db, B, mapId(5), `note ${i}`));
+      // distinct times, so the order is certain
+      await db
+        .update(comments)
+        .set({ createdAt: new Date(Date.UTC(2026, 0, 1, 0, i)) })
+        .where(eq(comments.id, ids[i - 1]));
+    }
+    await addComment(db, B, mapId(4), "on another map");
+    const shown = await listComments(db, mapId(5));
+    expect(shown).toHaveLength(50);
+    expect(shown.at(-1)?.body).toBe("note 55"); // the newest is last, like a thread
+    expect(shown[0].body).toBe("note 6");
+    expect(shown.some((c) => c.body === "on another map")).toBe(false);
+    const [m] = await db
+      .select({ n: maps.commentCount })
+      .from(maps)
+      .where(eq(maps.id, mapId(5)));
+    expect(m.n).toBe(55);
   });
 
   it("similar maps: 12, same type first, never itself (F4)", async () => {

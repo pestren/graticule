@@ -10,7 +10,7 @@ const db = getDb();
 const [u] = await db
   .select({ id: users.id })
   .from(users)
-  .where(eq(users.handle, process.argv[2] ?? "mapfolk"));
+  .where(eq(users.handle, process.argv[2] ?? "ogmapfolk"));
 if (!u) throw new Error("no such handle");
 const { code, expiresAt } = await createInvite(db, u.id);
 console.log(code, "expires", expiresAt.toISOString().slice(0, 10));

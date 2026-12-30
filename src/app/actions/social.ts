@@ -94,9 +94,10 @@ export async function commentAction(mapId: string, slug: string, body: string) {
     const v = await member();
     await enforce(getDb(), "commentBurst", v.id);
     await enforce(getDb(), "comment", v.id);
-    await addComment(getDb(), v.id, mapId, body);
+    const id = await addComment(getDb(), v.id, mapId, body);
     await streak(v.id);
     revalidatePath(`/m/${slug}`);
+    return id;
   });
 }
 

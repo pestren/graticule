@@ -274,20 +274,24 @@ export const isLiked = async (db: DB, userId: string, mapId: string) =>
 export const COMMENT_MAX = 1000;
 
 export async function listComments(db: DB, mapId: string, limit = 50) {
-  return db
-    .select({
-      id: comments.id,
-      body: comments.body,
-      createdAt: comments.createdAt,
-      authorId: comments.authorId,
-      handle: users.handle,
-      avatarUrl: users.avatarUrl,
-    })
-    .from(comments)
-    .innerJoin(users, eq(users.id, comments.authorId))
-    .where(and(eq(comments.mapId, mapId), eq(comments.status, "visible")))
-    .orderBy(comments.createdAt)
-    .limit(limit);
+  return (
+    db
+      .select({
+        id: comments.id,
+        body: comments.body,
+        createdAt: comments.createdAt,
+        authorId: comments.authorId,
+        handle: users.handle,
+        avatarUrl: users.avatarUrl,
+      })
+      .from(comments)
+      .innerJoin(users, eq(users.id, comments.authorId))
+      .where(and(eq(comments.mapId, mapId), eq(comments.status, "visible")))
+      // the newest ones, so a new comment always shows, then oldest-first to read like a thread
+      .orderBy(desc(comments.createdAt))
+      .limit(limit)
+      .then((rows) => rows.reverse())
+  );
 }
 
 export async function addComment(db: DB, userId: string, mapId: string, body: string) {
@@ -312,19 +316,7 @@ export async function addComment(db: DB, userId: string, mapId: string, body: st
   });
 }
 
-/** Comment text split into plain text and links, so it renders as text (no HTML) with rel="nofollow ugc" links. */
-export function linkify(text: string): Array<{ text: string; href?: string }> {
-  const out: Array<{ text: string; href?: string }> = [];
-  const re = /https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)]/g;
-  let last = 0;
-  for (const m of text.matchAll(re)) {
-    if (m.index > last) out.push({ text: text.slice(last, m.index) });
-    out.push({ text: m[0], href: m[0] });
-    last = m.index + m[0].length;
-  }
-  if (last < text.length) out.push({ text: text.slice(last) });
-  return out;
-}
+export { linkify } from "./linkify";
 
 /* ---------- Grids ---------- */
 

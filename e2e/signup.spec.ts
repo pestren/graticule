@@ -1,6 +1,6 @@
 /**
  * The full sign-up (TODO D10): Join page (Google or email code; test email + 424242) → invite → username → interests → AI → For You.
- * Uses Clerk's test mode (…+clerk_test@ emails, code 424242) and a fresh inviter made by the test; @mapfolk (seed) for the look-alike check.
+ * Uses Clerk's test mode (…+clerk_test@ emails, code 424242) and a fresh inviter made by the test; @ogmapfolk (seed) for the look-alike check.
  * Needs .env.local with the dev database and Clerk test keys.
  */
 import { createClerkClient } from "@clerk/backend";
@@ -25,8 +25,11 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     "needs .env.local with the dev database and Clerk test keys",
   );
   const db = getDb();
-  const [seeded] = await db.select({ id: users.id }).from(users).where(eq(users.handle, "mapfolk"));
-  test.skip(!seeded, "run npm run db:seed first (the look-alike check needs @mapfolk)");
+  const [seeded] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.handle, "ogmapfolk"));
+  test.skip(!seeded, "run npm run db:seed first (the look-alike check needs @ogmapfolk)");
   // a fresh inviter each run, so the 5-a-day invite limit never blocks the test
   const stamp = Date.now() % 1_000_000;
   const inviter = { id: newId(), handle: `inviter${stamp}` };

@@ -6,7 +6,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { DB } from "@/db";
 import { auditLog, users } from "@/db/schema";
 import { testDb } from "@/test/pglite";
-import { handleClerkEvent, STEP, upsertUser } from "./users";
+import { handleClerkEvent, promoteListedAdmin, STEP, upsertUser } from "./users";
 
 let db: DB;
 beforeAll(async () => {
@@ -54,6 +54,23 @@ describe("Clerk users", () => {
   it("admin emails skip the invite step", async () => {
     const u = await upsertUser(db, { clerkUserId: "user_f", email: "Founder@example.com" });
     expect(u).toMatchObject({ role: "admin", onboardingStep: STEP.username });
+  });
+
+  it("an account made before its email was listed becomes admin at its next sign-in", async () => {
+    const before = await upsertUser(db, { clerkUserId: "user_late", email: "later@example.com" });
+    expect(before.role).toBe("member");
+    process.env.GRATICULE_ADMIN_EMAILS = "founder@example.com,later@example.com";
+    try {
+      // on every page load the viewer's row goes through promoteListedAdmin
+      expect((await promoteListedAdmin(db, before)).role).toBe("admin");
+      const after = await upsertUser(db, { clerkUserId: "user_late", email: "later@example.com" });
+      expect(after.role).toBe("admin");
+    } finally {
+      process.env.GRATICULE_ADMIN_EMAILS = "founder@example.com";
+    }
+    // a moderator stays a moderator: only "member" is ever raised
+    const m = await upsertUser(db, { clerkUserId: "user_other", email: "o@example.com" });
+    expect(m.role).toBe("member");
   });
 
   it("a new session writes a sign_in audit row", async () => {
