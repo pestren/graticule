@@ -159,7 +159,7 @@ export function UsernameStep({ initial }: { initial: string }) {
               setCheck(null);
             }}
             error={shown ?? undefined}
-            hint="Every username ends in mapguy. Type your part: a–z, 0–9, . and _, starting with a letter."
+            hint="Every username ends in mapfolk. Type your part: a–z, 0–9, . and _, starting with a letter."
           />
           {check?.ok && (
             <p className="-mt-2 text-sm font-medium text-ok-ink">@{check.handle} is available</p>

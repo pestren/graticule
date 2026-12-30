@@ -1,6 +1,6 @@
 /**
  * The full sign-up (TODO D10): Join page (Google or email code; test email + 424242) → invite → username → interests → AI → For You.
- * Uses Clerk's test mode (…+clerk_test@ emails, code 424242) and a fresh inviter made by the test; @mapguy (seed) for the look-alike check.
+ * Uses Clerk's test mode (…+clerk_test@ emails, code 424242) and a fresh inviter made by the test; @mapfolk (seed) for the look-alike check.
  * Needs .env.local with the dev database and Clerk test keys.
  */
 import { createClerkClient } from "@clerk/backend";
@@ -25,8 +25,8 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     "needs .env.local with the dev database and Clerk test keys",
   );
   const db = getDb();
-  const [seeded] = await db.select({ id: users.id }).from(users).where(eq(users.handle, "mapguy"));
-  test.skip(!seeded, "run npm run db:seed first (the look-alike check needs @mapguy)");
+  const [seeded] = await db.select({ id: users.id }).from(users).where(eq(users.handle, "mapfolk"));
+  test.skip(!seeded, "run npm run db:seed first (the look-alike check needs @mapfolk)");
   // a fresh inviter each run, so the 5-a-day invite limit never blocks the test
   const stamp = Date.now() % 1_000_000;
   const inviter = { id: newId(), handle: `inviter${stamp}` };
@@ -73,12 +73,12 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     await expect(page).toHaveURL(/\/onboarding/);
     await expect(page.getByText("Choose a username")).toBeVisible();
 
-    // step 3: too short a name part is refused with suggestions, then a free one (+ "mapguy")
+    // step 3: too short a name part is refused with suggestions, then a free one (+ "mapfolk")
     await page.getByLabel("Username").fill("x");
     await expect(page.getByText(/Pick at least 2 characters before/)).toBeVisible();
     await expect(page.getByText("Suggestions:")).toBeVisible();
     await page.getByLabel("Username").fill(`t${stamp}`);
-    await expect(page.getByText(`@t${stamp}mapguy is available`)).toBeVisible();
+    await expect(page.getByText(`@t${stamp}mapfolk is available`)).toBeVisible();
     await page.getByRole("button", { name: "Next", exact: true }).click();
 
     // step 4: 3 picks max, the rest greyed out
@@ -99,7 +99,7 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     const [me] = await db
       .select()
       .from(users)
-      .where(eq(users.handle, `t${stamp}mapguy`));
+      .where(eq(users.handle, `t${stamp}mapfolk`));
     expect(me).toMatchObject({
       invitedBy: inviter.id,
       interests: ["historic", "orbit", "planet"],

@@ -3,7 +3,7 @@
  * 3–20 chars of a–z 0–9 . _, starts with a letter, no doubled or mixed separators, can't end with ".".
  * Case-insensitive. 1–2 letter handles are reserved; 3-letter handles are held back for later release.
  * Reserved and offensive words are blocked, and so are look-alikes of existing handles.
- * Every new handle is [name]mapguy (2026-12-30), e.g. orbitmapguy, centurymapguy.
+ * Every new handle is [name]mapfolk (2026-12-30), e.g. orbitmapfolk, centurymapfolk.
  */
 import { and, eq, gt, isNull, ne, or } from "drizzle-orm";
 import type { DB } from "@/db";
@@ -39,7 +39,7 @@ export const HANDLE_MESSAGES: Record<HandleProblem, string> = {
   needs_suffix: `Pick at least 2 characters before “${HANDLE_SUFFIX}”, like orbit${HANDLE_SUFFIX}.`,
 };
 
-/** New handles must be [2+ chars]mapguy. */
+/** New handles must be [2+ chars]mapfolk. */
 export function suffixProblem(handle: string): HandleProblem | null {
   return handle.endsWith(HANDLE_SUFFIX) && handle.length >= HANDLE_SUFFIX.length + 2
     ? null
@@ -177,7 +177,7 @@ export type HandleCheck =
 export async function checkHandle(db: DB, raw: string, selfId?: string): Promise<HandleCheck> {
   const handle = raw.trim().toLowerCase();
   if (selfId) {
-    // people keep the handle they already have, even from before the mapguy rule
+    // people keep the handle they already have, even from before the mapfolk rule
     const [me] = await db.select({ h: users.handle }).from(users).where(eq(users.id, selfId));
     if (me?.h === handle) return { ok: true, handle };
   }
@@ -223,7 +223,7 @@ async function dbProblem(db: DB, handle: string, selfId?: string): Promise<Handl
   return null;
 }
 
-/** Three free alternatives built from what the person typed, all ending in mapguy. */
+/** Three free alternatives built from what the person typed, all ending in mapfolk. */
 export async function suggestHandles(db: DB, wanted: string, selfId?: string): Promise<string[]> {
   let base = prefixOf(wanted.toLowerCase())
     .replace(/[^a-z0-9._]/g, "")

@@ -1,6 +1,6 @@
 import { customType } from "drizzle-orm/pg-core";
 
-/** Case-insensitive text (extension `citext`): `MapGuy` and `mapguy` are the same handle. */
+/** Case-insensitive text (extension `citext`): `MapFolk` and `mapfolk` are the same handle. */
 export const citext = customType<{ data: string }>({ dataType: () => "citext" });
 
 /** Raw bytes, used for HMAC hashes of invite codes. */

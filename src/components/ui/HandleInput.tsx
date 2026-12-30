@@ -4,7 +4,7 @@ import { useId } from "react";
 import { HANDLE_PREFIX_MAX, HANDLE_SUFFIX } from "@/lib/handles-shared";
 import { cx } from "./cx";
 
-/** Username field: people type the name part, "@" and "mapguy" are fixed around it. */
+/** Username field: people type the name part, "@" and "mapfolk" are fixed around it. */
 export function HandleInput({
   label = "Username",
   value,
@@ -41,7 +41,7 @@ export function HandleInput({
         <span className="text-faint" aria-hidden="true">
           @
         </span>
-        {/* the hidden copy sizes the box to the exact text, so "mapguy" sits right after it */}
+        {/* the hidden copy sizes the box to the exact text, so "mapfolk" sits right after it */}
         <span className="inline-grid h-full min-w-0 items-center">
           <span
             aria-hidden="true"

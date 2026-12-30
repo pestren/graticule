@@ -31,7 +31,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await db.execute(sql`truncate maps, users, search_counts, search_people cascade`);
-  await db.insert(users).values({ id: U, clerkUserId: "e1", handle: "mapguy" });
+  await db.insert(users).values({ id: U, clerkUserId: "e1", handle: "mapfolk" });
   // 75 maps; groups of 5 share the same created_at, so the id tie-break matters
   const base = Date.now() - 864e5;
   for (let i = 0; i < 75; i++) {

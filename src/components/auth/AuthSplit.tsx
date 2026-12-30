@@ -41,7 +41,7 @@ const SCENES: Scene[] = [
   },
   {
     caption: "Old sheets that still hold up.",
-    credit: "Curated by @mapguy",
+    credit: "Curated by @mapfolk",
     frame: "h-[86%] max-h-[820px] w-[70%] max-w-[520px]",
     pics: [
       {
@@ -63,7 +63,7 @@ const SCENES: Scene[] = [
   },
   {
     caption: "The bay from above, 2024.",
-    credit: "Curated by @mapguy",
+    credit: "Curated by @mapfolk",
     frame: "h-[56%] max-h-[480px] w-[88%] max-w-[700px]",
     pics: [
       {
@@ -85,7 +85,7 @@ const SCENES: Scene[] = [
   },
   {
     caption: "Every kind of map.",
-    credit: "Curated by @mapguy",
+    credit: "Curated by @mapfolk",
     frame: "h-[70%] max-h-[640px] w-[76%] max-w-[600px]",
     pics: [
       { src: "/seed/art_00.jpg", alt: "Hand-drawn art map", cls: "top-0 left-0 h-[48%] w-[48%]" },
@@ -100,7 +100,7 @@ const SCENES: Scene[] = [
   },
   {
     caption: "Land cover, read by machine.",
-    credit: "ESA WorldCover · Curated by @mapguy",
+    credit: "ESA WorldCover · Curated by @mapfolk",
     frame: "h-[74%] max-h-[700px] w-[80%] max-w-[620px]",
     pics: [
       {

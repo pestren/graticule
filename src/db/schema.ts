@@ -52,7 +52,7 @@ export const users = pgTable(
     id: uuid("id").primaryKey(),
     clerkUserId: text("clerk_user_id").notNull().unique(),
     handle: citext("handle").unique(), // null until sign-up step 3 is done
-    handleFold: text("handle_fold").unique(), // look-alike key (lib/handles.ts foldHandle): blocks "rnapguy" vs "mapguy"
+    handleFold: text("handle_fold").unique(), // look-alike key (lib/handles.ts foldHandle): blocks "rnapfolk" vs "mapfolk"
     handleChangedAt: timestamp("handle_changed_at", { withTimezone: true }),
     displayName: text("display_name"),
     bio: text("bio"),

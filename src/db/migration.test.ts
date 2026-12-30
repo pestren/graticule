@@ -25,7 +25,7 @@ beforeAll(async () => {
     }
   }
   await db.exec(
-    `insert into users (id, clerk_user_id, handle) values ('${id(1)}','u1','mapguy'), ('${id(2)}','u2','atlas')`,
+    `insert into users (id, clerk_user_id, handle) values ('${id(1)}','u1','mapfolk'), ('${id(2)}','u2','atlas')`,
   );
 }, 120_000);
 
@@ -36,7 +36,7 @@ const works = (sql: string) => expect(db.exec(sql)).resolves.toBeDefined();
 
 describe("schema rules enforced by the database", () => {
   it("handles are unique ignoring case", () =>
-    fails(`insert into users (id, clerk_user_id, handle) values ('${id(3)}','u3','MapGuy')`));
+    fails(`insert into users (id, clerk_user_id, handle) values ('${id(3)}','u3','MapFolk')`));
 
   it("handles must match the shape rule", () =>
     fails(`insert into users (id, clerk_user_id, handle) values ('${id(4)}','u4','9bad')`));

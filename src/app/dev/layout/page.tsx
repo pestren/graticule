@@ -17,7 +17,7 @@ export default function LayoutPreview() {
         actions={
           <>
             <Button variant="outline">+ Create</Button>
-            <Avatar name="mapguy" />
+            <Avatar name="mapfolk" />
           </>
         }
       />

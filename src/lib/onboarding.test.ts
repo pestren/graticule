@@ -23,8 +23,8 @@ beforeEach(async () => {
   await db.insert(users).values({
     id: INVITER,
     clerkUserId: "inv",
-    handle: "mapguy",
-    handleFold: foldHandle("mapguy"),
+    handle: "mapfolk",
+    handleFold: foldHandle("mapfolk"),
     createdAt: new Date(Date.now() - 30 * 864e5),
   });
 });
@@ -42,11 +42,11 @@ describe("sign-up steps", () => {
     u = await reload(u.id);
     expect(u).toMatchObject({ onboardingStep: STEP.username, invitedBy: INVITER });
 
-    expect(await submitHandle(db, u, "Ada.Mapguy")).toEqual({ ok: true });
+    expect(await submitHandle(db, u, "Ada.Mapfolk")).toEqual({ ok: true });
     u = await reload(u.id);
     expect(u).toMatchObject({
-      handle: "ada.mapguy",
-      handleFold: "adamapguy",
+      handle: "ada.mapfolk",
+      handleFold: "adamapfolk",
       onboardingStep: STEP.interests,
     });
 
@@ -71,7 +71,7 @@ describe("sign-up steps", () => {
   it("refuses a taken or look-alike username with suggestions", async () => {
     const u = { ...(await fresh()), onboardingStep: STEP.username };
     await db.update(users).set({ onboardingStep: STEP.username }).where(eq(users.id, u.id));
-    const r = await submitHandle(db, u, "rnapguy");
+    const r = await submitHandle(db, u, "rnapfolk");
     expect(r).toMatchObject({ ok: false });
     expect(r.ok === false && r.suggestions?.length).toBe(3);
   });

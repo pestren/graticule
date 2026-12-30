@@ -40,7 +40,7 @@ beforeEach(async () => {
     sql`truncate maps, users, collections, reports, notifications, activity, rate_limits cascade`,
   );
   await db.insert(users).values([
-    { id: A, clerkUserId: "a2", handle: "mapguy", onboardingStep: 6, interests: ["orbit"] },
+    { id: A, clerkUserId: "a2", handle: "mapfolk", onboardingStep: 6, interests: ["orbit"] },
     { id: B, clerkUserId: "b2", handle: "shoreline", onboardingStep: 6, interests: ["historic"] },
     { id: MOD, clerkUserId: "m2", handle: "mod", onboardingStep: 6, role: "moderator" },
   ]);

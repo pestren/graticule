@@ -68,7 +68,7 @@ export function ProfileForm(p: {
           start(async () => {
             const r = await saveProfileAction({
               displayName: name,
-              // unchanged → send the current handle, so older handles without "mapguy" stay
+              // unchanged → send the current handle, so older handles without "mapfolk" stay
               handle: handle === prefixOf(p.handle) ? p.handle : withSuffix(handle),
               bio,
               linkUrl: link,

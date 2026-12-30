@@ -46,7 +46,7 @@ export function Demo() {
       </section>
       <section className="grid max-w-xl gap-4">
         <Input label="Title" maxLength={80} defaultValue="Milpitas quadrangle, 1961" />
-        <Input label="Username" defaultValue="mapguy" error="That username is taken" />
+        <Input label="Username" defaultValue="mapfolk" error="That username is taken" />
         <Textarea
           label="Description"
           maxLength={500}
@@ -64,7 +64,7 @@ export function Demo() {
         />
       </section>
       <section className="flex flex-wrap items-start gap-6">
-        <Avatar name="mapguy" />
+        <Avatar name="mapfolk" />
         <Avatar name="usgs" color="#3E5C46" size={64} />
         <div className="w-80">
           <Tooltip tip="Not enough karma to post yet. Posting opens at 100." side="top">

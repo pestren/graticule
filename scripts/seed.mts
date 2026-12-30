@@ -15,7 +15,7 @@ import { slugify } from "@/lib/slug";
 import { suggestTopics } from "@/lib/topics";
 
 const db = getDb();
-const CURATOR = "seed_mapguy";
+const CURATOR = "seed_mapfolk";
 
 const sets: Array<{
   prefix: string;
@@ -392,9 +392,9 @@ const curatorId = newId();
 await db.insert(users).values({
   id: curatorId,
   clerkUserId: CURATOR,
-  handle: "mapguy",
-  handleFold: foldHandle("mapguy"),
-  displayName: "Map Guy",
+  handle: "mapfolk",
+  handleFold: foldHandle("mapfolk"),
+  displayName: "Map Folk",
   bio: "South Bay maps, then and now.",
   karma: 240,
   level: "contributor",
@@ -502,7 +502,7 @@ console.log(`Added ${added} sample maps of the other types.`);
 const res = (await db.execute(
   sql`select count(*)::int as n from maps where status = 'ready'`,
 )) as unknown as { rows: Array<{ n: number }> };
-console.log(`Seeded @mapguy, ${res.rows[0].n} ready maps and ${cols.length} collections.`);
+console.log(`Seeded @mapfolk, ${res.rows[0].n} ready maps and ${cols.length} collections.`);
 process.exit(0);
 
 /** Adds the `extras` that aren't in the database yet (matched by media key). Safe to run again. */

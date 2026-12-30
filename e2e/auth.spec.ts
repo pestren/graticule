@@ -19,7 +19,7 @@ test("public pages stay open", async ({ request }) => {
 });
 
 test("signed-out visitors can't open profile, collection or search pages", async ({ page }) => {
-  for (const path of ["/u/mapguy", "/c/some-collection", "/search?q=sanborn"]) {
+  for (const path of ["/u/mapfolk", "/c/some-collection", "/search?q=sanborn"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/sign-in/);
   }

@@ -134,7 +134,7 @@ webhook_events (provider, event_id pk, received_at, processed_at)   -- idempoten
 - Interests are capped at 3, and collections at 3 cover images.
 - A karma action can't pay twice (unique key on `karma_events`), and the 30-a-day cap is applied in the insert function.
 - Invite limits (25 for life, 5 a day, 12 in the first 7 days) are checked by `create_invite(inviter)` under `SELECT … FOR UPDATE` on the inviter row. Two clicks at once can't slip past.
-- Handles are `citext`, so `MapGuy` and `mapguy` collide, and look-alikes are normalised before insert (see PRODUCT_RULES).
+- Handles are `citext`, so `MapFolk` and `mapfolk` collide, and look-alikes are normalised before insert (see PRODUCT_RULES).
 
 ## Counters
 

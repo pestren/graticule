@@ -8,7 +8,7 @@ People upload map data that others can download, preview and build on: GeoJSON, 
 - **Preview:** a map of the coverage, the first 100 rows, and a column summary.
 - **Access:**
   - download buttons;
-  - stable URLs (`/d/@mapguy/bay-parcels/v2/data.parquet`);
+  - stable URLs (`/d/@mapfolk/bay-parcels/v2/data.parquet`);
   - HTTP range requests, so DuckDB, GDAL and QGIS can read only the parts they need without downloading everything;
   - an API and the MCP server, so Claude and GPT can use datasets.
 - **Social:** likes, saves into collections, "used in" links from maps, and discussions on the dataset page.

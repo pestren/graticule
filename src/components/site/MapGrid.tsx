@@ -10,7 +10,7 @@ export type GridMap = {
   width: number;
   height: number;
   aiAssisted?: boolean;
-  /** Small line under the tile, e.g. "Historic · @mapguy" (storyboard 02). */
+  /** Small line under the tile, e.g. "Historic · @mapfolk" (storyboard 02). */
   caption?: string;
   year?: string;
 };
