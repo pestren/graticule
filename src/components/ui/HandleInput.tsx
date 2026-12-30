@@ -61,7 +61,15 @@ export function HandleInput({
             size={1}
             aria-invalid={error ? true : undefined}
             aria-describedby={`${id}-sfx${error ? ` ${id}-err` : ""}${hint ? ` ${id}-hint` : ""}`}
-            onChange={(e) => onChange(e.target.value.toLowerCase().replace(/\s/g, ""))}
+            onChange={(e) =>
+              // "mapfolk" is added for you, so a pasted or typed "…mapfolk" isn't doubled
+              onChange(
+                e.target.value
+                  .toLowerCase()
+                  .replace(/\s/g, "")
+                  .replace(new RegExp(`${HANDLE_SUFFIX}$`), ""),
+              )
+            }
             className="col-start-1 row-start-1 h-full w-full min-w-0 bg-transparent text-ink outline-none placeholder:text-faint focus-visible:outline-none"
           />
         </span>

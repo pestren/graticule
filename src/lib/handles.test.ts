@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { DB } from "@/db";
 import { reservedHandles, users } from "@/db/schema";
 import { testDb } from "@/test/pglite";
-import { checkHandle, foldHandle, handleShapeProblem, isReservedWord } from "./handles";
+import { checkHandle, foldHandle, handleShapeProblem, isReservedWord, withSuffix } from "./handles";
 
 // 40 handle cases: [input, expected problem or null]
 const shape: Array<[string, string | null]> = [
@@ -83,6 +83,13 @@ describe("reserved words", () => {
 describe("against the database", () => {
   it("taken, ignoring case", async () =>
     expect(await checkHandle(db, "ORBITMAPFOLK")).toMatchObject({ ok: false, problem: "taken" }));
+  it("people type their part; mapfolk is added: ankita, ankita_, ankita.", async () => {
+    for (const part of ["ankita", "ankita_", "ankita."])
+      expect(await checkHandle(db, withSuffix(part))).toEqual({
+        ok: true,
+        handle: `${part}mapfolk`,
+      });
+  });
   it("new handles must be [2+ chars]mapfolk", async () => {
     for (const h of ["sanborn.fan", "xmapfolk", "mapfolk", "mapfolkorbit"])
       expect(await checkHandle(db, h)).toMatchObject({ ok: false, problem: "needs_suffix" });
