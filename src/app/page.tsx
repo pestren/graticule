@@ -71,7 +71,7 @@ const SETS: HeadlineSet[] = [
 export default function Landing() {
   return (
     <>
-      <div className="relative h-[100svh] min-h-[720px] overflow-hidden bg-paper">
+      <div className="relative min-h-[600px] flex-1 overflow-hidden bg-paper">
         <Spiral images={POOL} />
         <div className="relative z-50">
           <PublicHeader overlay />
