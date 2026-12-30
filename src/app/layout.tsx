@@ -9,7 +9,7 @@ const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["lati
 
 export const metadata: Metadata = {
   title: { default: "Graticule — find your next map", template: "%s · Graticule" },
-  description: "Find, save and share maps of every kind.",
+  description: "Find, save and share geospatial maps of every kind.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

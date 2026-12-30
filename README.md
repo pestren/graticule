@@ -5,7 +5,7 @@
 <h1 align="center">Graticule</h1>
 
 <p align="center">
-  Find, save and share maps of every kind.<br />
+  Find, save and share geospatial maps of every kind.<br />
   Historic sheets, satellite and aerial images, hand-drawn art, GIS layers, CAD basemaps, all in one place, each with its source.
 </p>
 
