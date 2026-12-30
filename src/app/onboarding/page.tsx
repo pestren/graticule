@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Logo } from "@/components/site/Logo";
+import { AuthSplit } from "@/components/auth/AuthSplit";
 import { STEP } from "@/lib/users";
 import { getViewer } from "@/lib/viewer";
 import { AiStep, InterestsStep, InviteStep, UsernameStep } from "./Steps";
@@ -35,16 +35,12 @@ async function CurrentStep() {
 
 export default function OnboardingPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center bg-paper px-6 pt-10 pb-16">
-      <div className="mb-8 flex items-center gap-2.5 text-ink">
-        <Logo size={26} />
-        <span className="text-lg font-extrabold tracking-[-0.02em]">GRATICULE</span>
-      </div>
+    <AuthSplit>
       <Suspense
-        fallback={<div className="h-[420px] w-full max-w-[460px] rounded-[22px] bg-white" />}
+        fallback={<div className="h-[420px] w-full max-w-[420px] rounded-[22px] bg-paper-2" />}
       >
         <CurrentStep />
       </Suspense>
-    </main>
+    </AuthSplit>
   );
 }

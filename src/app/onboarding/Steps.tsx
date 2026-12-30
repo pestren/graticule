@@ -16,7 +16,7 @@ const SUPPORT = "mailto:core@pestren.com?subject=Graticule%20waitlist";
 
 function Card({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return (
-    <section className="w-full max-w-[460px] rounded-[22px] border border-line bg-white p-8 shadow-tile">
+    <section className="w-full max-w-[420px]">
       <h1 className="text-[26px] font-bold tracking-[-0.02em]">{title}</h1>
       <p className="mt-1.5 mb-6 text-[15px] text-muted">{sub}</p>
       {children}

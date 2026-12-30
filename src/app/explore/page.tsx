@@ -6,14 +6,8 @@ import { PublicHeader } from "@/components/site/Header";
 import { MemberHeader } from "@/components/site/MemberHeader";
 import { MapGrid } from "@/components/site/MapGrid";
 import { getDb } from "@/db";
-import {
-  GUEST_LIMIT,
-  exploreMaps,
-  pickedCollections,
-  topicShelves,
-  trendingSearches,
-  type TopicShelf,
-} from "@/lib/explore";
+import { exploreMaps, type TopicShelf } from "@/lib/explore";
+import { exploreShared } from "@/lib/explore-cached";
 import { MAP_TYPE_LABELS, isMapType, type MapType } from "@/lib/map-types";
 import { isTopic, topicLabel, type Topic } from "@/lib/topics";
 import { STEP } from "@/lib/users";
@@ -28,9 +22,30 @@ const H2 = "mb-5 text-[28px] font-semibold tracking-[-0.01em]";
 /** Explore (screen 02): type pills, picked collections, topic list, trending searches, every map. */
 export default function ExplorePage({ searchParams }: Props) {
   return (
-    <Suspense fallback={<PublicHeader active="explore" />}>
+    <Suspense fallback={<ExploreSkeleton />}>
       <Explore searchParams={searchParams} />
     </Suspense>
+  );
+}
+
+/** Shown the moment Explore is clicked, until the maps arrive. */
+function ExploreSkeleton() {
+  return (
+    <>
+      <PublicHeader active="explore" />
+      <main className="w-full px-6 pb-16 md:px-10" aria-busy="true" aria-label="Loading maps">
+        <div className="mt-8 mb-5 h-8 w-80 max-w-full animate-pulse rounded-lg bg-paper-2" />
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="aspect-[4/3] animate-pulse rounded-2xl bg-paper-2" />
+          ))}
+        </div>
+        <div className="mt-12 mb-5 h-8 w-40 animate-pulse rounded-lg bg-paper-2" />
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="mb-3 h-14 animate-pulse rounded-lg bg-paper-2" />
+        ))}
+      </main>
+    </>
   );
 }
 
@@ -41,13 +56,12 @@ async function Explore({ searchParams }: Props) {
   const filtered = !!(type || topic);
   const viewer = await getViewer();
   const member = !!viewer && viewer.onboardingStep >= STEP.done && viewer.status === "active";
-  const db = getDb();
-  const [page, cols, shelves, trending] = await Promise.all([
-    exploreMaps(db, { type, topic, limit: member ? undefined : GUEST_LIMIT }),
-    filtered ? Promise.resolve([]) : pickedCollections(db),
-    filtered ? Promise.resolve({ top: [], more: [] }) : topicShelves(db),
-    filtered ? Promise.resolve([]) : trendingSearches(db),
+  const [shared, memberPage] = await Promise.all([
+    exploreShared(type, topic),
+    member ? exploreMaps(getDb(), { type, topic }) : null,
   ]);
+  const { cols, shelves, trending } = shared;
+  const page = memberPage ?? shared.guestPage;
   const heading = type
     ? `${MAP_TYPE_LABELS[type]} maps`
     : topic
