@@ -39,10 +39,16 @@ export function levelFor(karma: number, current?: string): Level {
 export const levelLabel = (l: string) =>
   l === "steward" ? "Steward" : (LEVELS.find((x) => x.level === l)?.label ?? "Explorer");
 
-/** Maps a person may post per day; null = no limit (admins). */
-export function dailyPostLimit(u: { level: string; role: string; karma: number }): number | null {
+/** Maps a person may post per day; null = no limit (admins). Poster-invite members skip the 100 karma. */
+export const POSTER_DAILY = 10;
+export function dailyPostLimit(u: {
+  level: string;
+  role: string;
+  karma: number;
+  canPost?: boolean;
+}): number | null {
   if (u.role === "admin") return null;
-  if (u.karma < POST_AT) return 0;
+  if (u.karma < POST_AT) return u.canPost ? POSTER_DAILY : 0;
   return u.level === "contributor" ? 3 : 10;
 }
 

@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getDb } from "@/db";
-import { INVITE_LIMITS, inviteStats, listInvites } from "@/lib/invites";
+import {
+  INVITE_LIMITS,
+  inviteStats,
+  listInvites,
+  POSTER_INVITES,
+  posterInvitesMade,
+} from "@/lib/invites";
+import { POSTER_DAILY } from "@/lib/karma";
 import { requireMember } from "@/lib/viewer";
 import { CreateInvite, RevokeButton } from "./InviteControls";
 
@@ -38,9 +45,13 @@ function Stat({ label, value }: { label: string; value: string }) {
 async function Invites() {
   const me = await requireMember();
   const db = getDb();
-  const [stats, rows] = await Promise.all([inviteStats(db, me.id), listInvites(db, me.id)]);
-
   const isAdmin = me.role === "admin"; // no invite limits (migration 0005)
+  const [stats, rows, posterMade] = await Promise.all([
+    inviteStats(db, me.id),
+    listInvites(db, me.id),
+    isAdmin ? posterInvitesMade(db) : Promise.resolve(0),
+  ]);
+  const posterLeft = Math.max(0, POSTER_INVITES.total - posterMade);
   const blocked = isAdmin
     ? undefined
     : stats.left === 0
@@ -79,6 +90,31 @@ async function Invites() {
         </p>
       </section>
 
+      {isAdmin && (
+        <section className="mt-6 rounded-[22px] border border-line bg-white p-6">
+          <h2 className="text-xs font-semibold tracking-wide text-faint uppercase">
+            Poster invites
+          </h2>
+          <p className="mt-2 mb-5">
+            <span className="text-[40px] leading-none font-bold" data-testid="poster-invites-left">
+              {posterLeft}
+            </span>{" "}
+            <span className="text-muted">of {POSTER_INVITES.total} left</span>
+          </p>
+          <CreateInvite
+            poster
+            disabled={posterLeft === 0}
+            reason={posterLeft === 0 ? "All 25 poster invites have been made." : undefined}
+          />
+          <p className="mt-4 text-sm text-muted">
+            For people you trust to post straight away. Whoever joins with one can post up to{" "}
+            {POSTER_DAILY} maps a day without waiting for 100 karma. Their maps still go through the
+            usual checks and reports. Codes last {POSTER_INVITES.expiresDays} days; revoking an
+            unused one gives it back.
+          </p>
+        </section>
+      )}
+
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-bold">Sent</h2>
         {rows.length === 0 ? (
@@ -91,6 +127,11 @@ async function Invites() {
                 <li key={r.id} className="flex items-center justify-between gap-4 px-5 py-3.5">
                   <div>
                     <div className="font-medium">
+                      {r.canPost && (
+                        <span className="mr-2 rounded-full bg-paper-2 px-2 py-0.5 text-xs font-semibold text-muted">
+                          Poster
+                        </span>
+                      )}
                       {href ? (
                         <Link href={href} className="text-ink">
                           {status}

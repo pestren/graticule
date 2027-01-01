@@ -4,7 +4,15 @@ import { useState, useTransition } from "react";
 import { Button, Notice, useToast } from "@/components/ui";
 import { createInviteAction, revokeInviteAction } from "./actions";
 
-export function CreateInvite({ disabled, reason }: { disabled: boolean; reason?: string }) {
+export function CreateInvite({
+  disabled,
+  reason,
+  poster = false,
+}: {
+  disabled: boolean;
+  reason?: string;
+  poster?: boolean;
+}) {
   const toast = useToast();
   const [link, setLink] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -13,7 +21,7 @@ export function CreateInvite({ disabled, reason }: { disabled: boolean; reason?:
   const create = () =>
     start(async () => {
       setError(null);
-      const r = await createInviteAction();
+      const r = await createInviteAction(poster);
       if (!r.ok) return setError(r.error);
       setLink(`${window.location.origin}/join?invite=${r.code}`);
     });
@@ -28,11 +36,12 @@ export function CreateInvite({ disabled, reason }: { disabled: boolean; reason?:
     <div className="flex flex-col gap-3">
       <Button
         size="lg"
+        variant={poster ? "outline" : undefined}
         onClick={create}
         disabled={pending || disabled}
         title={disabled ? reason : undefined}
       >
-        {pending ? "Creating…" : "Create invite link"}
+        {pending ? "Creating…" : poster ? "Create poster invite link" : "Create invite link"}
       </Button>
       {disabled && reason && <p className="text-sm text-muted">{reason}</p>}
       {error && <Notice tone="error">{error}</Notice>}
@@ -45,7 +54,7 @@ export function CreateInvite({ disabled, reason }: { disabled: boolean; reason?:
           <div className="flex items-center gap-2">
             <code
               className="min-w-0 flex-1 truncate rounded-[10px] bg-white px-3 py-2 text-sm"
-              data-testid="invite-link"
+              data-testid={poster ? "poster-invite-link" : "invite-link"}
             >
               {link}
             </code>

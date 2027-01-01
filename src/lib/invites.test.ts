@@ -6,6 +6,7 @@ import { invites, users } from "@/db/schema";
 import { testDb } from "@/test/pglite";
 import {
   createInvite,
+  createPosterInvite,
   generateCode,
   hashCode,
   inviteStats,
@@ -133,5 +134,36 @@ describe("redeeming", () => {
     for (let i = 0; i < 7; i++) await createInvite(db, A, SECRET);
     await db.execute(sql`update users set role = 'member' where id = ${A}`);
     await expect(createInvite(db, A, SECRET)).rejects.toMatchObject({ code: "invite_limit_daily" });
+  });
+});
+
+describe("poster invites", () => {
+  it("only admins can make them", async () => {
+    await expect(createPosterInvite(db, A, SECRET)).rejects.toMatchObject({
+      code: "invite_poster_admin_only",
+    });
+  });
+
+  it("let the new member post, and ordinary invites don't", async () => {
+    await db.execute(sql`update users set role = 'admin' where id = ${A}`);
+    const poster = await createPosterInvite(db, A, SECRET);
+    await redeemInvite(db, poster.code, B, SECRET);
+    const plain = await createInvite(db, A, SECRET);
+    await redeemInvite(db, plain.code, C, SECRET);
+    const rows = await db.select({ id: users.id, canPost: users.canPost }).from(users);
+    expect(rows.find((r) => r.id === B)?.canPost).toBe(true);
+    expect(rows.find((r) => r.id === C)?.canPost).toBe(false);
+    expect(poster.expiresAt.getTime()).toBeGreaterThan(Date.now() + 29 * 864e5);
+  });
+
+  it("stop at 25, and revoking an unused one frees it", async () => {
+    await db.execute(sql`update users set role = 'admin' where id = ${A}`);
+    const made = [];
+    for (let i = 0; i < 25; i++) made.push(await createPosterInvite(db, A, SECRET));
+    await expect(createPosterInvite(db, A, SECRET)).rejects.toMatchObject({
+      code: "invite_poster_limit",
+    });
+    await revokeInvite(db, A, made[0].id);
+    await expect(createPosterInvite(db, A, SECRET)).resolves.toBeTruthy();
   });
 });

@@ -72,6 +72,7 @@ export const users = pgTable(
     onboardingStep: smallint("onboarding_step").notNull().default(1), // 1 sign-in … 5 AI setting, 6 done
     status: text("status").notNull().default("active"),
     role: text("role").notNull().default("member"), // member | moderator | admin
+    canPost: boolean("can_post").notNull().default(false), // joined with a poster invite: may post before reaching 100 karma
     createdAt: created(),
     updatedAt: updated(),
   },
@@ -112,6 +113,7 @@ export const invites = pgTable(
     usedBy: uuid("used_by").references(() => users.id),
     usedAt: timestamp("used_at", { withTimezone: true }),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    canPost: boolean("can_post").notNull().default(false), // poster invite (admins only): the new member may post right away
     createdAt: created(),
   },
   (t) => [index("invites_inviter_created").on(t.inviterId, t.createdAt)],

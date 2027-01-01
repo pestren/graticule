@@ -11,6 +11,8 @@ import { newId } from "./ids";
 
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // no 0/O, 1/I/L
 export const INVITE_LIMITS = { lifetime: 25, daily: 5, firstWeek: 12, expiresDays: 14 } as const;
+/** Poster invites (admins only, migration 0011): the new member may post before 100 karma. */
+export const POSTER_INVITES = { total: 25, expiresDays: 30 } as const;
 
 export type InviteError =
   | "invite_limit_lifetime"
@@ -21,7 +23,9 @@ export type InviteError =
   | "invite_used"
   | "invite_revoked"
   | "invite_expired"
-  | "invite_self";
+  | "invite_self"
+  | "invite_poster_admin_only"
+  | "invite_poster_limit";
 
 export const INVITE_MESSAGES: Record<InviteError, string> = {
   invite_limit_lifetime: "You've used all 25 of your invites.",
@@ -33,6 +37,8 @@ export const INVITE_MESSAGES: Record<InviteError, string> = {
   invite_revoked: "That code was cancelled by the person who sent it.",
   invite_expired: "That code has expired. Codes last 14 days, so ask for a new one.",
   invite_self: "You can't use your own invite.",
+  invite_poster_admin_only: "Only admins can make poster invites.",
+  invite_poster_limit: "All 25 poster invites have been made. Revoke an unused one to free it.",
 };
 
 export class InviteRuleError extends Error {
@@ -89,6 +95,28 @@ export async function createInvite(db: DB, inviterId: string, secret?: string) {
     sql`select create_invite(${inviterId}::uuid, ${id}::uuid, ${hashCode(code, secret)}) as expires`,
   );
   return { id, code, expiresAt: new Date(expiresAt) };
+}
+
+/** Create a poster invite (admins only, 25 in all, lasts 30 days). Returns the plain code once. */
+export async function createPosterInvite(db: DB, inviterId: string, secret?: string) {
+  const code = generateCode();
+  const id = newId();
+  const expiresAt = await callFn<string>(
+    db,
+    sql`select create_poster_invite(${inviterId}::uuid, ${id}::uuid, ${hashCode(code, secret)}) as expires`,
+  );
+  return { id, code, expiresAt: new Date(expiresAt) };
+}
+
+/** Poster invites made so far, site-wide (unused revoked ones don't count). */
+export async function posterInvitesMade(db: DB) {
+  const [r] = await db
+    .select({ n: count() })
+    .from(invites)
+    .where(
+      and(eq(invites.canPost, true), or(isNull(invites.revokedAt), isNotNull(invites.usedAt))),
+    );
+  return r.n;
 }
 
 /** Use a code for a new member. Returns the inviter's id. */
@@ -152,6 +180,7 @@ export async function listInvites(db: DB, userId: string) {
       expiresAt: invites.expiresAt,
       usedAt: invites.usedAt,
       revokedAt: invites.revokedAt,
+      canPost: invites.canPost,
       usedByHandle: users.handle,
     })
     .from(invites)

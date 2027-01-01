@@ -12,7 +12,7 @@ import { getDb } from "../src/db";
 import { searchCounts, users } from "../src/db/schema";
 import { foldHandle } from "../src/lib/handles";
 import { newId } from "../src/lib/ids";
-import { createInvite } from "../src/lib/invites";
+import { createPosterInvite } from "../src/lib/invites";
 
 config({ path: ".env.local", quiet: true });
 
@@ -39,9 +39,12 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     handle: inviter.handle,
     handleFold: foldHandle(inviter.handle),
     onboardingStep: 6,
+    role: "admin", // so it can make a poster invite: the new member may post before 100 karma
     createdAt: new Date(Date.now() - 30 * 864e5),
   });
-  const { code } = await createInvite(db, inviter.id);
+  // poster invites are capped at 25 site-wide; free the dev database's slots from earlier runs
+  await db.execute(sql`update invites set revoked_at = now() where can_post and used_at is null`);
+  const { code } = await createPosterInvite(db, inviter.id);
   // repeated local runs share one IP; start each run with a clean redeem counter (dev database only)
   await db.execute(sql`delete from rate_limits where key like 'inviteRedeemIp:%'`);
 
@@ -111,7 +114,12 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
       interests: ["historic", "orbit", "planet"],
       aiPref: "blur",
       onboardingStep: 6,
+      canPost: true,
     });
+    // joined with a poster invite: posting is open at 0 karma
+    await page.goto("/new");
+    await expect(page.getByText(/Not enough karma/)).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "New map" })).toBeVisible();
 
     // E6: members get infinite scroll past the first 30 maps, with no repeats
     await page.goto("/explore");
@@ -136,6 +144,7 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     await page.goto("/settings/invites");
     await expect(page.getByTestId("invites-left")).toHaveText("25");
     await expect(page.getByText("0 / 5")).toBeVisible();
+    await expect(page.getByText("Poster invites")).toHaveCount(0); // admins only
     await page.getByRole("button", { name: "Create invite link" }).click();
     const link = page.getByTestId("invite-link");
     await expect(link).toContainText("/join?invite=");

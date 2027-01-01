@@ -145,6 +145,9 @@ describe("karma ledger (H4)", () => {
     expect(dailyPostLimit({ level: "contributor", role: "member", karma: 150 })).toBe(3);
     expect(dailyPostLimit({ level: "cartographer", role: "member", karma: 600 })).toBe(10);
     expect(dailyPostLimit({ level: "explorer", role: "admin", karma: 0 })).toBeNull();
+    // joined with a poster invite: may post before 100 karma
+    expect(dailyPostLimit({ level: "explorer", role: "member", karma: 0, canPost: true })).toBe(10);
+    expect(dailyPostLimit({ level: "explorer", role: "member", karma: 0, canPost: false })).toBe(0);
   });
 });
 
