@@ -61,12 +61,19 @@ export async function getMap(db: DB, slug: string, viewer: Viewer) {
 export type MapRow = NonNullable<Awaited<ReturnType<typeof getMap>>>;
 
 /** "Saved by": people who saved it into public collections, and a few of those collections. */
-export async function savedBy(db: DB, mapId: string) {
-  const [{ people }] = await db
-    .select({ people: sql<number>`count(distinct ${saves.userId})::int` })
+/**
+ * Who saved a map: you (in any of your collections, private too), and how many others saved it
+ * publicly. Other people's private saves are never counted or shown.
+ */
+export async function savedBy(db: DB, mapId: string, viewerId: string | null = null) {
+  const [{ people, me }] = await db
+    .select({
+      people: sql<number>`count(distinct ${saves.userId}) filter (where ${collections.visibility} = 'public' and ${saves.userId} is distinct from ${viewerId}::uuid)::int`,
+      me: sql<boolean>`coalesce(bool_or(${saves.userId} = ${viewerId}::uuid), false)`,
+    })
     .from(saves)
     .innerJoin(collections, eq(collections.id, saves.collectionId))
-    .where(and(eq(saves.mapId, mapId), eq(collections.visibility, "public")));
+    .where(eq(saves.mapId, mapId));
   const cols = await db
     .select({
       slug: collections.slug,
@@ -86,7 +93,7 @@ export async function savedBy(db: DB, mapId: string) {
     )
     .orderBy(desc(collections.followerCount), desc(saves.createdAt))
     .limit(3);
-  return { people: Number(people), collections: cols };
+  return { people: Number(people), me: Boolean(me), collections: cols };
 }
 
 /** The viewer's own collections (Profile first), with whether this map is in each. */
@@ -353,6 +360,7 @@ export const toGrid = (r: GridRow): GridMap & { caption: string } => ({
   height: r.height ?? 3,
   aiAssisted: r.aiLabel === "assisted",
   caption: `${MAP_TYPE_LABELS[r.type as MapType] ?? r.type} · @${r.handle ?? "someone"}`,
+  handle: r.handle ?? undefined,
   year: r.year ?? undefined,
 });
 

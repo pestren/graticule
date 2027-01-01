@@ -37,12 +37,8 @@ export default clerkMiddleware(
       });
       return res;
     }
-    // the landing page is for visitors; members go straight to For You
-    if (req.nextUrl.pathname === "/") {
-      const { userId } = await auth();
-      if (userId) return NextResponse.redirect(new URL("/home", req.url));
-      return;
-    }
+    // the landing page is open to everyone: the logo leads there, members included
+    if (req.nextUrl.pathname === "/") return;
     if (isPublic(req)) return;
     const { userId, redirectToSignIn } = await auth();
     if (userId) return;

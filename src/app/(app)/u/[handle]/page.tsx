@@ -11,6 +11,7 @@ import { levelLabel } from "@/lib/karma";
 import { mediaUrl } from "@/lib/media";
 import { mySavedMaps, profileByHandle } from "@/lib/social";
 import { requireMember } from "@/lib/viewer";
+import { LiveNumber } from "@/components/ui/live";
 
 /** Profile (a first version of screen 12): maps, collections, and for yourself, saved maps. */
 async function Profile(props: PageProps<"/u/[handle]">) {
@@ -44,8 +45,10 @@ async function Profile(props: PageProps<"/u/[handle]">) {
             {u.showLevel && ` · ${levelLabel(u.level)}`}
           </p>
           <p className="text-[15px]">
-            <b>{p.followers}</b> {p.followers === 1 ? "Follower" : "Followers"} ·{" "}
-            <b>{p.following}</b> Following
+            <b>
+              <LiveNumber k={`followers:${u.id}`} initial={p.followers} />
+            </b>{" "}
+            Followers · <b>{p.following}</b> Following
           </p>
           {u.bio && <p className="text-ink-2">{u.bio}</p>}
           {u.linkUrl && (

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Headline, type HeadlineSet } from "@/components/landing/Headline";
 import { Spiral } from "@/components/landing/Spiral";
+import { LandingCta } from "@/components/landing/MemberAware";
 import { PublicHeader } from "@/components/site/Header";
 
-/** Static landing (E1–E4). Signed-in visitors are sent to For You by proxy.ts before this renders. */
+/** Static landing (E1–E4). Members see it too (the logo leads here), with "Go to For You" in place of Join. */
 const seed = (p: string, n: number) => `/seed/${p}_${String(n).padStart(2, "0")}.jpg`;
 
 // one fixed mix of every type (all 12); it never changes while the headline cycles.
@@ -78,12 +79,7 @@ export default function Landing() {
         </div>
         <main className="relative z-50 flex flex-col items-center gap-8 px-6 pt-[14vh] text-center sm:gap-[34px]">
           <Headline sets={SETS} />
-          <Link
-            href="/join"
-            className="rounded-full bg-ink px-[34px] py-5 text-[18px] font-semibold text-white no-underline hover:bg-ink-2"
-          >
-            Join Graticule for free
-          </Link>
+          <LandingCta />
           <p className="text-sm text-muted">
             Invite-only for now.{" "}
             <Link href="/explore" className="font-semibold text-ink">

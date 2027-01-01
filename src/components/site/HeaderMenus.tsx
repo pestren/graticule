@@ -1,5 +1,7 @@
 "use client";
 
+import { publish } from "@/components/ui/live";
+
 import { useClerk } from "@clerk/nextjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -154,11 +156,16 @@ function FollowButton({ userId, initial }: { userId: string; initial: boolean })
       aria-pressed={on}
       onClick={() =>
         start(async () => {
-          const r = await followAction(userId, !on);
-          if (!r.ok) return toast(r.error);
-          setOn(!on);
-          // follower counts on the page come from the server: fetch them again
-          router.refresh();
+          const want = !on;
+          setOn(want);
+          publish(`followers:${userId}`, { add: want ? 1 : -1 });
+          const r = await followAction(userId, want);
+          if (!r.ok) {
+            setOn(!want);
+            publish(`followers:${userId}`, { add: want ? -1 : 1 });
+            return toast(r.error);
+          }
+          router.refresh(); // confirm the real counts
         })
       }
       className={cx(

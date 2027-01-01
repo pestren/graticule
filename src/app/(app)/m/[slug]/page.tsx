@@ -25,6 +25,7 @@ import { mediaUrl } from "@/lib/media";
 import { STEP } from "@/lib/users";
 import { getViewer } from "@/lib/viewer";
 import { myCommentVotes } from "@/lib/votes";
+import { SavedByLine } from "./SavedByLine";
 import { Comments } from "./CommentForm";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://graticule.pestren.com";
@@ -107,7 +108,7 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
   if (!isMember) return <Teaser title={map.title} imageUrl={imageUrl} />;
 
   const [by, cols, liked, comments, similar] = await Promise.all([
-    savedBy(db, map.id),
+    savedBy(db, map.id, viewer.id),
     myCollections(db, viewer.id, map.id),
     isLiked(db, viewer.id, map.id),
     listComments(db, map.id),
@@ -269,9 +270,7 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
 
             <div>
               <h2 className="text-sm font-semibold text-faint">Saved by</h2>
-              <p className="mt-1 font-semibold">
-                {by.people} {by.people === 1 ? "person" : "people"}
-              </p>
+              <SavedByLine mapId={map.id} others={by.people} me={by.me} />
               {by.collections.length > 0 && (
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {by.collections.map((c) => (

@@ -110,6 +110,10 @@ describe("map page (F1–F4)", () => {
     expect(by.people).toBe(2);
     expect(by.collections.map((c) => c.name)).toEqual(["Bay Area 1961"]);
     expect((await savedBy(db, mapId(2))).people).toBe(0);
+    // as B: "you" plus the one other; B's private save shows only to B
+    expect(await savedBy(db, mapId(1), B)).toMatchObject({ people: 1, me: true });
+    expect(await savedBy(db, mapId(2), B)).toMatchObject({ people: 0, me: true });
+    expect(await savedBy(db, mapId(2), MOD)).toMatchObject({ people: 0, me: false });
     const [m] = await db
       .select({ n: maps.saveCount })
       .from(maps)

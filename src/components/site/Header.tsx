@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cx } from "@/components/ui";
+import { HeaderAuthLinks } from "@/components/landing/MemberAware";
 import { Logo, Wordmark } from "./Logo";
 import { NavLink } from "./NavLink";
 
@@ -26,18 +27,7 @@ export function PublicHeader({ overlay }: { overlay?: boolean }) {
         <Wordmark />
       </Link>
       <div className="flex flex-1 items-center justify-end gap-3">
-        <Link
-          href="/sign-in"
-          className="px-3 text-[17px] font-medium whitespace-nowrap text-faint no-underline hover:text-ink"
-        >
-          Log in
-        </Link>
-        <Link
-          href="/join"
-          className="rounded-full bg-ink px-5 py-3 text-[17px] font-semibold whitespace-nowrap text-white no-underline hover:bg-ink-2 sm:px-6 sm:py-3.5"
-        >
-          Join
-        </Link>
+        <HeaderAuthLinks />
       </div>
     </header>
   );
@@ -49,7 +39,7 @@ export function AppHeader({ search, actions }: { search?: ReactNode; actions?: R
     // Phones: logo + buttons on the first row, the tabs (scrolling sideways if needed) on the
     // second, search on the third. From laptop width (1024) up it's one row as in the storyboard.
     <header className="relative z-40 flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 md:px-8 lg:py-5">
-      <Link href="/home" aria-label="Graticule home" className="order-1 shrink-0 text-ink">
+      <Link href="/" aria-label="Graticule home" className="order-1 shrink-0 text-ink">
         <Logo />
       </Link>
       <nav

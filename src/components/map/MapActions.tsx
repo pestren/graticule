@@ -1,5 +1,7 @@
 "use client";
 
+import { publish } from "@/components/ui/live";
+
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
@@ -88,7 +90,9 @@ export function MapActions({
       const r = await saveAction(mapId, collectionId);
       if (!r.ok) return toast(r.error);
       setCols((cs) => cs.map((c) => (c.id === collectionId ? { ...c, has: true } : c)));
+      publish(`saved:${mapId}`, { set: true });
       toast(`Saved to ${cols.find((c) => c.id === collectionId)?.name ?? "Profile"}`);
+      router.refresh(); // "Saved by" and its collections follow at once
     });
 
   return (
@@ -157,7 +161,12 @@ export function MapActions({
                     const r = await unsaveAction(mapId, c.id);
                     if (!r.ok) return toast(r.error);
                     setCols((cs) => cs.map((x) => (x.id === c.id ? { ...x, has: false } : x)));
+                    // still "you" if it is in another of my collections
+                    publish(`saved:${mapId}`, {
+                      set: cols.some((x) => x.id !== c.id && x.has),
+                    });
                     toast(`Removed from ${c.name}`);
+                    router.refresh();
                   });
                 else save(c.id);
               }}

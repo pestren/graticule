@@ -12,8 +12,29 @@ export type GridMap = {
   aiAssisted?: boolean;
   /** Small line under the tile, e.g. "Historic · @mapfolk" (storyboard 02). */
   caption?: string;
+  /** The poster; when the caption ends in "@handle", that part links to their profile (new tab). */
+  handle?: string;
   year?: string;
 };
+
+function Caption({ text, handle }: { text: string; handle?: string }) {
+  const tail = handle ? `@${handle}` : "";
+  if (!tail || !text.endsWith(tail)) return <span className="truncate">{text}</span>;
+  return (
+    <span className="truncate">
+      {text.slice(0, -tail.length)}
+      <Link
+        href={`/u/${handle}`}
+        target="_blank"
+        rel="noopener"
+        title={`Open @${handle}'s profile in a new tab`}
+        className="text-faint no-underline hover:text-ink hover:underline"
+      >
+        {tail}
+      </Link>
+    </span>
+  );
+}
 
 /** Masonry grid using CSS columns: reading order goes down each column, which keeps keyboard order predictable. */
 export function MapGrid({
@@ -61,7 +82,7 @@ export function MapGrid({
             </Link>
             {m.caption && (
               <div className="flex items-center justify-between gap-2 pt-2 text-[13px] text-faint">
-                <span className="truncate">{m.caption}</span>
+                <Caption text={m.caption} handle={m.handle} />
                 {m.year && <span className="font-mono">{m.year}</span>}
               </div>
             )}
