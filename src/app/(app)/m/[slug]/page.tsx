@@ -252,6 +252,12 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
               ) : (
                 <p className="mt-2 text-sm text-muted">No source yet.</p>
               )}
+              <p className="mt-3 border-t border-line pt-3 text-xs text-faint" data-testid="rights">
+                {rightsLine(source, ownerName)}{" "}
+                <Link href="/legal/terms" target="_blank" rel="noopener" className="underline">
+                  Terms
+                </Link>
+              </p>
             </div>
 
             <div className="flex items-center gap-3">
@@ -322,4 +328,22 @@ export default function Page(props: PageProps<"/m/[slug]">) {
       <MapPage params={props.params} />
     </Suspense>
   );
+}
+
+/** Under Source: who holds the rights, and that copying, AI look-alikes, printing and selling need the licence or permission (TERMS 4a). */
+function rightsLine(
+  source: { origin: string; license: string; maker: string | null } | null,
+  poster: string,
+) {
+  if (source?.license === "public_domain")
+    return "Public domain: free to reuse. Please credit the source.";
+  const holder =
+    source?.origin === "found" ? (source.maker ?? "the original creator") : `@${poster}`;
+  const open =
+    source?.license === "cc_by"
+      ? "CC BY: reuse is allowed with credit."
+      : source?.license === "cc_by_nc"
+        ? "CC BY-NC: non-commercial reuse with credit only; no selling or prints for sale."
+        : "Don't copy, repost, feed to AI, print or sell it without their permission.";
+  return `© ${holder}. ${open}`;
 }

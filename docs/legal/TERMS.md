@@ -1,6 +1,6 @@
 # Terms of Service
 
-> Written in plain English for Graticule as it runs today: free, invite-only, no paid features. A lawyer should still review these, especially sections 12–15, before Graticule grows beyond early members. Change "Last updated" (and TERMS_VERSION in src/app/onboarding/actions.ts) whenever they change.
+> Written in plain English for Graticule as it runs today: free, invite-only, no paid features. A lawyer should still review these, especially sections 12–15, before Graticule grows beyond early members. Change "Last updated" (and TERMS_VERSION in src/lib/terms.ts, which asks every member to agree again) whenever they change.
 
 Last updated: January 1, 2027
 
@@ -21,9 +21,18 @@ Each member gets a limited number of invites. Don't sell or trade them. We may r
 - **You keep ownership** of the maps, collections, comments and other content you post.
 - **The licence you give us.** To run Graticule we need your permission to handle your content. You give Pestren a worldwide, non-exclusive, royalty-free licence to host, store, copy, resize, display and distribute your content **on Graticule**, and to show it in Graticule's search, recommendations and when someone shares a link to it. We may show public posts when promoting Graticule itself (for example a screenshot of the site), with your username. The licence ends when you delete the content or your account, except for copies other members already saved, cached copies that expire, and backups kept for up to 30 days.
 - **No AI training.** We don't use your content to train AI models, or as reference images or inputs for generating new images, and we don't sell or license it to anyone for that. Don't scrape Graticule to do that yourself.
+- **We don't sell your maps.** Pestren doesn't sell prints, products or licences of members' content.
 - **Sources are required.** When you post a map you found, give its source and licence accurately. When you say you made a map, you confirm that you made it or hold the rights to share it.
 - **You're responsible for what you post**, including any claim that it infringes someone else's rights (see section 12).
 - **Licences you choose** (such as CC BY) apply between you and other members. We display them but don't enforce them for you.
+
+## 4a. Using other members' maps
+Maps on Graticule belong to the people who made them, or to whoever holds their rights. Your account lets you **view, save to collections, comment on and share links to** maps on Graticule. It doesn't give you any other right to use them. Unless the map's licence allows it (for example public domain or CC BY, shown under Source) or the rights holder has given you permission:
+- **Don't download or copy** another member's map to reuse it, repost it elsewhere, or pass it off as yours.
+- **Don't give it to an AI** as a reference image or input to make a look-alike or a variation, even with your own data.
+- **Don't print, publish or sell it**, or put it on products, in books, articles or ads, or use it in any commercial way.
+
+Being inspired by a style, an idea or a technique is fine. Copying someone's actual design is not. If you break this rule we may remove your content and end your account, and the creator can also take action against you directly: they own the rights, not Pestren. We aren't responsible for what members or others do with content outside Graticule. If your work was copied, report it (Report → Copyright) or see the [Copyright Policy](/legal/copyright).
 
 ## 5. AI-made maps
 AI-assisted and AI-generated maps, including artistic ones, are allowed **only if you label them**: tick "AI helped make this map" when you post. If a map made with AI is posted without the label and is reported, we remove it. Don't present an AI-made map as a real historical or survey map.

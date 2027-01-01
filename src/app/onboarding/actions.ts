@@ -1,6 +1,7 @@
 "use server";
 
 import { getDb } from "@/db";
+import { TERMS_VERSION } from "@/lib/terms";
 import { users } from "@/db/schema";
 import { audit } from "@/lib/audit";
 import { checkHandle } from "@/lib/handles";
@@ -61,9 +62,6 @@ export async function checkHandleAction(handle: string) {
   });
   return checkHandle(db, handle, v.id);
 }
-
-/** Terms version people agree to; bump it with the "Last updated" date in docs/legal. */
-const TERMS_VERSION = "2027-01-01";
 
 export async function handleAction(handle: string, adultAndAgrees: boolean): Promise<StepResult> {
   try {

@@ -7,7 +7,11 @@ import { Button, Dialog, Notice, Textarea } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 
 const REASONS = [
-  { id: "copyright", t: "Copyright", d: "It's someone else's work, posted without permission" },
+  {
+    id: "copyright",
+    t: "Copyright",
+    d: "Someone else's work, or a copy of their design, posted without permission",
+  },
   { id: "source", t: "Missing or wrong source", d: "The link, maker or licence is wrong" },
   { id: "ai", t: "AI-made, not labelled", d: "Made or helped by AI, without the AI label" },
   { id: "fake", t: "Fake or misleading", d: "A made-up map shown as real" },

@@ -42,15 +42,15 @@ export function AuthCard({ mode }: { mode: "join" | "sign-in" }) {
       </section>
       <p className="mt-8 max-w-[400px] text-center text-xs text-faint">
         Graticule is for people 18 and older. By continuing you agree to the{" "}
-        <Link href="/legal/terms" className="underline">
+        <Link href="/legal/terms" target="_blank" rel="noopener" className="underline">
           Terms
         </Link>
         ,{" "}
-        <Link href="/legal/privacy" className="underline">
+        <Link href="/legal/privacy" target="_blank" rel="noopener" className="underline">
           Privacy Policy
         </Link>{" "}
         and{" "}
-        <Link href="/legal/guidelines" className="underline">
+        <Link href="/legal/guidelines" target="_blank" rel="noopener" className="underline">
           Community Guidelines
         </Link>
         . No invite yet?{" "}

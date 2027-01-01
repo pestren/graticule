@@ -83,7 +83,21 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
     await page.getByRole("button", { name: "Email me a code" }).click();
     await page.getByLabel("Code").fill("424242");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
+
+    // a member who hasn't agreed to the current Terms is asked once, and the box is required
+    await page.waitForURL(/\/agree/, { timeout: 30_000 });
+    await expect(page.getByRole("heading", { name: "We've updated our terms" })).toBeVisible();
+    const agree = page.getByRole("button", { name: "Continue", exact: true });
+    await expect(agree).toBeDisabled();
+    await expect(
+      page.getByRole("main").getByRole("link", { name: "Terms", exact: true }),
+    ).toHaveAttribute("target", "_blank");
+    await page.getByRole("checkbox", { name: /18 or older/ }).check();
+    await agree.click();
     await page.waitForURL(/\/home/, { timeout: 30_000 });
+    await page.goto("/explore");
+    await expect(page).toHaveURL(/\/explore/); // asked only once
+    await page.goto("/home");
 
     // G1: For You shows the picks and the save-5 card
     await expect(page.getByText("Based on your picks:")).toBeVisible();
@@ -99,6 +113,8 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
 
     // F1: a seeded map page with its required source card
     await page.goto(`/m/${seeded.slug}`);
+    // who holds the rights, and what reuse the licence allows (TERMS 4a)
+    await expect(page.getByTestId("rights")).toContainText(/^(©|Public domain)/);
     await expect(page.getByRole("heading", { level: 2, name: "Source" })).toBeVisible();
     await expect(page.getByText("Creator")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Similar maps" })).toBeVisible();

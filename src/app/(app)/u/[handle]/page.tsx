@@ -45,10 +45,8 @@ async function Profile(props: PageProps<"/u/[handle]">) {
             {u.showLevel && ` · ${levelLabel(u.level)}`}
           </p>
           <p className="text-[15px]">
-            <b>
-              <LiveNumber k={`followers:${u.id}`} initial={p.followers} />
-            </b>{" "}
-            Followers · <b>{p.following}</b> Following
+            <LiveNumber k={`followers:${u.id}`} initial={p.followers} one="Follower" /> ·{" "}
+            <b>{p.following}</b> Following
           </p>
           {u.bio && <p className="text-ink-2">{u.bio}</p>}
           {u.linkUrl && (

@@ -11,9 +11,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { config } from "dotenv";
 import { eq } from "drizzle-orm";
 import { getDb } from "../src/db";
-import { collections, maps, users } from "../src/db/schema";
+import { auditLog, collections, maps, users } from "../src/db/schema";
 import { foldHandle } from "../src/lib/handles";
 import { newId } from "../src/lib/ids";
+import { TERMS_VERSION } from "../src/lib/terms-version";
 
 config({ path: ".env.local", quiet: true });
 
@@ -117,6 +118,13 @@ test("every page fits phones, tablets, laptops and desktops, with no serious acc
     interests: ["historic", "orbit", "3d"],
     karma: 150,
     level: "contributor",
+  });
+  // already agreed to the current Terms, so sign-in goes straight to For You
+  await db.insert(auditLog).values({
+    id: newId(),
+    actorId: meId,
+    action: "terms_accepted",
+    meta: { terms: TERMS_VERSION, adult: true },
   });
 
   try {

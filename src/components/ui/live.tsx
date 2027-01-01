@@ -36,7 +36,23 @@ export function useLive<T>(key: string, initial: T): T {
   return v;
 }
 
-/** A number that follows publish(key, { add }) at once. */
-export function LiveNumber({ k, initial }: { k: string; initial: number }) {
-  return <>{useLive(k, initial)}</>;
+/** A number that follows publish(key, { add }) at once; with `one`/`many`, its word too ("1 Follower"). */
+export function LiveNumber({
+  k,
+  initial,
+  one,
+  many,
+}: {
+  k: string;
+  initial: number;
+  one?: string;
+  many?: string;
+}) {
+  const n = useLive(k, initial);
+  if (!one) return <>{n}</>;
+  return (
+    <>
+      <b>{n}</b> {n === 1 ? one : (many ?? `${one}s`)}
+    </>
+  );
 }
