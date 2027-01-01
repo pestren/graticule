@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { requireMember } from "@/lib/viewer";
+import { DeleteAccount } from "./DeleteAccount";
 
 export const metadata = { title: "Account" };
 
@@ -17,18 +18,24 @@ async function Body() {
         <dd>{me.createdAt.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</dd>
       </dl>
       <div className="rounded-[20px] border border-line p-5">
-        <b className="block">Download or delete your data</b>
+        <b className="block">Download your data</b>
         <p className="mt-1 text-muted">
           Email{" "}
           <a
-            href="mailto:core@pestren.com?subject=Graticule%20account%20request"
+            href="mailto:core@pestren.com?subject=Graticule%20data%20request"
             className="underline"
           >
             core@pestren.com
           </a>{" "}
-          from this address and we&apos;ll send your data or delete your account within 30 days.
+          from this address and we&apos;ll send you a copy within 30 days.
         </p>
       </div>
+      {me.role !== "admin" && (
+        <div className="flex flex-col gap-3 rounded-[20px] border border-line p-5">
+          <b className="block">Delete your account</b>
+          <DeleteAccount handle={me.handle ?? ""} />
+        </div>
+      )}
     </div>
   );
 }

@@ -30,7 +30,8 @@ const DEVICES = process.env.DEVICES_ONLY
   : ALL_DEVICES;
 
 async function check(page: Page, label: string, device: string) {
-  await page.waitForLoadState("networkidle").catch(() => {});
+  // some pages never go fully quiet (the landing spiral, sign-in polling): wait a little, not forever
+  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
   const overflow = await page.evaluate(() => {
     const w = document.documentElement.clientWidth;
     const wide: string[] = [];

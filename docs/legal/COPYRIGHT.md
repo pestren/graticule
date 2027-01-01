@@ -1,20 +1,24 @@
-# Copyright Policy (DMCA): DRAFT
+# Copyright Policy
 
-> **A lawyer must review this.** To keep DMCA safe-harbour protection, register a designated agent with the US Copyright Office (dmca.copyright.gov) before launch.
+> To rely on the US DMCA "safe harbour" (protection from liability for what members post), Pestren must register a designated agent with the US Copyright Office at dmca.copyright.gov (a small government fee, renewed every 3 years) and list it below. Until then, notices still go to core@pestren.com and are handled the same way.
 
-**If you own a work posted on Graticule without permission,** use the takedown form (Report → Copyright) or email core@pestren.com. Include:
-1. your name, contact details and signature;
+Last updated: January 1, 2027
+
+Pestren respects copyright and expects members to do the same.
+
+**If you own a work posted on Graticule without permission,** use Report → Copyright on the map, or email core@pestren.com. Please include:
+1. your name, contact details and signature (typing your full name is fine);
 2. the work you own (a link or description);
-3. the Graticule URL of each post;
-4. a statement that you believe in good faith that the use isn't authorised;
-5. a statement, under penalty of perjury, that your notice is accurate and that you are the owner or are authorised to act for the owner.
+3. the Graticule link of each post;
+4. a statement that you believe in good faith the use isn't authorised by you, your agent or the law;
+5. a statement that your notice is accurate and, under penalty of perjury, that you are the owner or authorised to act for the owner.
 
-**What we do:** we remove or disable the post promptly and tell the poster, sending them a copy of the notice with personal details limited.
+**What we do:** we remove or disable the post promptly and tell the poster in the app, with the reason.
 
-**Counter-notice:** a poster who believes the removal was a mistake can send a counter-notice. If the claimant doesn't file a court action within 10–14 business days, we may restore the post.
+**If you think a removal was a mistake:** email core@pestren.com with a counter-notice: your name and contact details, the removed post, a statement under penalty of perjury that you believe it was removed by mistake, and your consent to the courts of your area (or California, if you're outside the US). We pass it to the person who made the claim. If they don't tell us within 10–14 business days that they've gone to court, we may restore the post.
 
-**Repeat infringers:** after 3 upheld claims, posting rights are removed. We may end the account.
+**Repeat infringers:** accounts with repeated valid claims lose posting rights and may be ended.
 
-**"I made it" posts:** the poster has confirmed that they own the rights, and is responsible for any claim against that post.
+**"I made it" posts:** a member who says they made a map confirms they hold the rights to it and is responsible for any claim about it.
 
-Designated agent: [name, address, email, phone], registration number [ ].
+Designated agent: core@pestren.com

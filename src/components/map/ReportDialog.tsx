@@ -9,7 +9,7 @@ import { cx } from "@/components/ui/cx";
 const REASONS = [
   { id: "copyright", t: "Copyright", d: "It's someone else's work, posted without permission" },
   { id: "source", t: "Missing or wrong source", d: "The link, maker or licence is wrong" },
-  { id: "ai", t: "Made purely by AI", d: "Or it's AI-assisted and not labelled" },
+  { id: "ai", t: "AI-made, not labelled", d: "Made or helped by AI, without the AI label" },
   { id: "fake", t: "Fake or misleading", d: "A made-up map shown as real" },
   { id: "privacy", t: "Shows private information", d: "Someone's home, address or personal data" },
   { id: "sensitive", t: "Sensitive site", d: "Shows a site that could put people at risk" },

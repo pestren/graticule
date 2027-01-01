@@ -1,10 +1,14 @@
 "use server";
 
+import { clerkClient } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
+import { deleteAccount } from "@/lib/account-delete";
+import { audit } from "@/lib/audit";
 import { UserError } from "@/lib/maps";
+import { enforce } from "@/lib/rate-limit";
 import { processImage, sniff } from "@/lib/media-process";
 import { updateFeedPrefs, updateProfile, type ProfileInput } from "@/lib/profile";
 import { putObject } from "@/lib/storage";
@@ -54,4 +58,31 @@ export async function avatarAction(form: FormData) {
     await putObject(getDb(), key, out.outputs[0].data, "image/jpeg");
     await getDb().update(users).set({ avatarKey: key }).where(eq(users.id, v.id));
   });
+}
+
+/**
+ * Delete my account (TERMS 11). The typed handle must match, so it can't happen by a stray click.
+ * The Graticule data goes first, in one transaction; then the Clerk sign-in is deleted.
+ */
+export async function deleteAccountAction(confirmHandle: string): Promise<R> {
+  try {
+    const v = await me();
+    if (v.role === "admin") throw new UserError("Admin accounts can't be deleted here.");
+    if (typeof confirmHandle !== "string" || confirmHandle.trim().toLowerCase() !== v.handle)
+      throw new UserError("Type your username exactly to confirm.");
+    await enforce(getDb(), "takedown", v.id);
+    await deleteAccount(getDb(), v.id);
+    await audit(getDb(), v.id, "account_deleted", {});
+    try {
+      await (await clerkClient()).users.deleteUser(v.clerkUserId);
+    } catch (e) {
+      // the Graticule side is already gone and the account is blocked; log and carry on
+      console.error("clerk deleteUser failed", e);
+    }
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof UserError) return { ok: false, error: e.message };
+    console.error(e);
+    return { ok: false, error: "Something went wrong. Please try again." };
+  }
 }

@@ -1,63 +1,82 @@
-# Terms of Service: DRAFT
+# Terms of Service
 
-> Draft written for planning. It follows the structure that Pinterest's and Cosmos's public terms use. **A lawyer must review it before launch**, especially the sections on liability, arbitration and governing law. Brackets mark things to fill in.
+> Written in plain English for Graticule as it runs today: free, invite-only, no paid features. A lawyer should still review these, especially sections 12–15, before Graticule grows beyond early members. Change "Last updated" (and TERMS_VERSION in src/app/onboarding/actions.ts) whenever they change.
 
-Last updated: [date] · Operated by [Pestren legal entity, address]
+Last updated: January 1, 2027
+
+Graticule (graticule.pestren.com) is run by **Pestren** ("Pestren", "we", "us"). These terms are an agreement between you and Pestren. By creating an account or using Graticule you agree to them. If you don't agree, don't use Graticule.
 
 ## 1. Who can use Graticule
-You must be at least 13 (16 in the EU and UK) and able to agree to these terms. Membership is invite-only for now. One account per person. Business accounts must be opened by someone authorised to act for the business.
+- **You must be 18 or older.** Graticule is not for children or teenagers. If we learn that an account belongs to someone under 18, we delete it.
+- You must be able to form a binding contract, and not be barred from using services like this under the laws that apply to you.
+- Membership is by invite only for now. One account per person. If you open an account for a business, you confirm you're allowed to act for it, and the business is bound by these terms.
 
 ## 2. Your account
-Keep your sign-in secure. You're responsible for what happens under your account. Your handle must not impersonate a person, brand or organisation. We may reclaim handles that are inactive for 12 months, impersonate others, or infringe trademarks.
+Keep your sign-in secure. You're responsible for what happens under your account. Your username must not impersonate a person, brand or organisation. We may take back usernames that impersonate others or infringe trademarks, and usernames of accounts inactive for 12 months.
 
 ## 3. Invites
-Each member gets a limited number of invites. Don't sell or trade them. We may revoke invites and limit inviting if they're used for spam.
+Each member gets a limited number of invites. Don't sell or trade them. We may revoke invites and limit inviting if they're misused.
 
 ## 4. Your content
-- **You keep ownership** of the maps, collections, comments and datasets you post.
-- **The licence you give us:** a worldwide, non-exclusive, royalty-free licence to host, store, copy, resize, display, distribute and make your content available on Graticule. This includes search, recommendations, AI-context exports the user asks for, and promoting Graticule. It ends when you delete the content, except for copies already shared by others, cached copies that expire, and backups kept for a limited time.
-- **Sources are required.** When you post a map you found, you must give its source and licence accurately. When you say you made a map, you confirm that you made it or hold the rights to share it. **You are responsible for any claim that your post infringes someone else's rights.**
-- **Licences you choose** (such as CC BY) apply between you and other users. We don't enforce them for you, but we display them.
+- **You keep ownership** of the maps, collections, comments and other content you post.
+- **The licence you give us.** To run Graticule we need your permission to handle your content. You give Pestren a worldwide, non-exclusive, royalty-free licence to host, store, copy, resize, display and distribute your content **on Graticule**, and to show it in Graticule's search, recommendations and when someone shares a link to it. We may show public posts when promoting Graticule itself (for example a screenshot of the site), with your username. The licence ends when you delete the content or your account, except for copies other members already saved, cached copies that expire, and backups kept for up to 30 days.
+- **No AI training.** We don't use your content to train AI models, or as reference images or inputs for generating new images, and we don't sell or license it to anyone for that. Don't scrape Graticule to do that yourself.
+- **Sources are required.** When you post a map you found, give its source and licence accurately. When you say you made a map, you confirm that you made it or hold the rights to share it.
+- **You're responsible for what you post**, including any claim that it infringes someone else's rights (see section 12).
+- **Licences you choose** (such as CC BY) apply between you and other members. We display them but don't enforce them for you.
 
-## 5. Other people's content
-Maps posted by others belong to them or their sources. Saving a map to a collection doesn't give you rights to reuse it outside Graticule. Check the licence shown on each map.
+## 5. AI-made maps
+AI-assisted and AI-generated maps, including artistic ones, are allowed **only if you label them**: tick "AI helped make this map" when you post. If a map made with AI is posted without the label and is reported, we remove it. Don't present an AI-made map as a real historical or survey map.
 
-## 6. Rules
-Follow the [Community Guidelines](COMMUNITY_GUIDELINES.md). In short:
-- no infringing content;
-- no purely AI-generated maps;
-- no fake maps presented as real;
-- no exposing private people's homes or personal data;
-- no revealing sensitive sites;
-- no spam, hate, harassment, nudity or graphic violence.
+## 6. Other people's content
+Maps posted by others belong to them or their sources. Saving a map to a collection doesn't give you rights to reuse it outside Graticule. Check the licence shown on each map. We don't check every post and aren't responsible for content other members post.
 
-Don't scrape, overload, reverse-engineer or bypass limits (karma, invites, rate limits).
+## 7. Rules
+Follow the [Community Guidelines](/legal/guidelines). In short: no infringing content, no unlabelled AI maps, no fake maps presented as real, no exposing private people's homes or personal data, no revealing sensitive sites, and no spam, hate, harassment, nudity or graphic violence.
 
-## 7. Karma
-Karma is a measure of participation with no cash value. It can't be bought, sold or transferred. We may adjust karma that was earned through abuse.
+Don't scrape, overload, reverse-engineer or get around Graticule's limits (karma, invites, rate limits), and don't use it for anything illegal.
 
-## 8. Paid features
-Pro, Insights and creator subscriptions are billed through our payment provider (the merchant of record), which handles tax. Subscriptions renew until cancelled. Refunds follow the provider's policy and the law where you live. Creators receive their share minus a platform fee of [10%] and payment costs.
+## 8. Karma
+Karma measures participation. It has no cash value and can't be bought, sold or transferred. We may adjust karma earned by abuse.
 
-## 9. Copyright
-We respond to notices under the DMCA and similar laws; see [Copyright Policy](COPYRIGHT.md). We remove the accounts of repeat infringers.
+## 9. Price
+Graticule is free. We don't sell anything on it today. If we ever add paid features, we'll publish their terms first and nothing will be charged without your clear agreement.
 
-## 10. AI context exports
-Exports to AI tools include each item's source and licence. You're responsible for using exported content in line with those licences.
+## 10. Copyright
+We respond to copyright notices; see the [Copyright Policy](/legal/copyright). We remove content when we receive a valid notice, and we end the accounts of people who repeatedly post infringing content.
 
 ## 11. Ending your account
-You can delete your account at any time from Settings. We may suspend or end accounts that break these terms, with notice when we reasonably can and a way to appeal.
+- **You can delete your account at any time** in Settings › Account › Delete account. Your maps come down, your collections, follows and likes are deleted, your comments are hidden, and your email and profile are removed. Your username stays reserved so nobody can take it over to impersonate you.
+- **We may remove content, or limit, suspend or end an account** that breaks these terms or the Community Guidelines, or when the law requires. When we remove your content we tell you in the app, with the reason, and you can challenge the decision by emailing core@pestren.com within 24 hours. We may act without notice when there's a risk of harm or a legal reason.
+- We may change, pause or stop Graticule, or any part of it, at any time. If we shut Graticule down we'll try to give at least 30 days' notice so you can save what you need.
+- Sections 4 (for copies already made), 6, 12, 13, 14, 15 and 17 continue after your account ends.
 
-## 12. Disclaimers
-Graticule and its content are provided "as is". **Maps may be historic, inaccurate or incomplete. Don't rely on them for navigation, surveying, legal boundaries, property decisions or safety.**
+## 12. If someone makes a claim about your content
+If someone makes a legal claim against Pestren because of content you posted or because you broke these terms, you agree to cover Pestren's reasonable costs of that claim (including reasonable legal fees and any amount we must pay), as far as the law allows. We'll tell you about the claim and let you help defend it.
 
-## 13. Limitation of liability
-[Standard limitation clause; a lawyer to set the cap, e.g. the greater of $100 or fees paid in the last 12 months.]
+## 13. Disclaimers
+Graticule is free and provided **"as is" and "as available"**, without warranties of any kind, such as warranties that it is accurate, reliable, always available or fit for a particular purpose, as far as the law allows.
 
-## 14. Disputes
-[Governing law and venue, e.g. Delaware / California; arbitration and class-action waiver for US users if wanted; EU consumer rights preserved.]
+**Maps on Graticule may be historic, out of date, inaccurate or incomplete. Don't rely on them for navigation, surveying, legal boundaries, property, engineering, investment or safety decisions.** Always check an official, current source.
 
-## 15. Changes
-We'll notify you of material changes at least 30 days ahead, by email or in the app.
+## 14. Limitation of liability
+As far as the law allows:
+- Pestren is not liable for indirect, incidental, special, consequential or punitive damages, or for lost profits, data, goodwill or opportunities, arising from your use of Graticule, even if we were told they were possible.
+- Pestren is not liable for content posted by other members or for what other members do.
+- Pestren's total liability for all claims about Graticule is limited to **US$50**. (Graticule is free, so you have paid us nothing.)
+
+Some places don't allow some of these limits. Where that's the case, they apply only as far as the local law allows, and nothing here limits liability for fraud, for gross negligence or wilful misconduct, or for anything else the law doesn't let us limit.
+
+## 15. Disputes
+- **Talk to us first.** Most problems can be sorted out by email. Before bringing a claim, email core@pestren.com with a description, and give us 30 days to try to resolve it.
+- **Law.** These terms are governed by the laws of the State of California, USA, without regard to its conflict-of-law rules.
+- **Where.** Any dispute goes to the state or federal courts located in California, and both sides agree to their jurisdiction. Either side may use small-claims court instead where it qualifies.
+- **Consumers outside the US.** If you live in the EU, the UK or another country whose law gives you the right to bring a claim in your own courts, or rights that a contract can't remove, you keep those rights.
+
+## 16. Changes to these terms
+We may update these terms. For material changes we'll tell you in the app at least 30 days before they take effect. If you keep using Graticule after that, the new terms apply; if you don't agree, you can delete your account.
+
+## 17. The rest
+These terms, together with the Privacy Policy, Community Guidelines and Copyright Policy, are the whole agreement between you and Pestren about Graticule. If a part of them can't be enforced, the rest still applies. If we don't enforce a part straight away, we haven't given up the right to enforce it. You can't transfer these terms to someone else; we may transfer them if Graticule changes hands, and we'll tell you if that happens.
 
 Contact: core@pestren.com

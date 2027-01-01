@@ -32,8 +32,8 @@ async function Feed({ searchParams }: { searchParams: Promise<{ after?: string }
   const starters = feed.items.length ? [] : shared.guestPage.items.slice(0, 12);
   return (
     <>
-      <main className="mx-auto w-full grid max-w-[1200px] gap-10 px-6 pb-16 md:px-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <section aria-label="Activity" className="flex flex-col gap-8">
+      <main className="mx-auto grid w-full max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-10 px-6 pb-16 md:px-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <section aria-label="Activity" className="flex min-w-0 flex-col gap-8">
           {feed.items.length === 0 && (
             <div className="rounded-[20px] bg-paper p-8">
               <h1 className="text-2xl font-bold">Nothing here yet</h1>

@@ -4,6 +4,8 @@ import { newId } from "./ids";
 
 export type AuditAction =
   | "sign_in"
+  | "account_deleted"
+  | "terms_accepted"
   | "invite_redeemed"
   | "invite_created"
   | "invite_revoked"

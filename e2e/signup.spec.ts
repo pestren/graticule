@@ -82,6 +82,9 @@ test("join with an invite and land on For You; leaving halfway resumes at the sa
     await expect(page.getByText("Suggestions:")).toBeVisible();
     await page.getByLabel("Username").fill(`t${stamp}`);
     await expect(page.getByText(`@t${stamp}mapfolk is available`)).toBeVisible();
+    // Next waits for the 18+ and terms box
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+    await page.getByRole("checkbox", { name: /18 or older/ }).check();
     await page.getByRole("button", { name: "Next", exact: true }).click();
 
     // step 4: 3 picks max, the rest greyed out

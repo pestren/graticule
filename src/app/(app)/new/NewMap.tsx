@@ -425,7 +425,7 @@ export function NewMap({
         {type !== "ai_assisted" && (
           <Toggle
             label="AI helped make this map"
-            description="AI-assisted maps are labelled. Maps made purely by AI aren't allowed."
+            description="Tick this for any map AI made or helped make, art included. Unlabelled AI maps are removed if reported."
             checked={ai}
             onChange={setAi}
           />

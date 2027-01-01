@@ -2,6 +2,7 @@
 
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
+import { audit } from "@/lib/audit";
 import { checkHandle } from "@/lib/handles";
 import { InviteRuleError } from "@/lib/invites";
 import {
@@ -61,9 +62,18 @@ export async function checkHandleAction(handle: string) {
   return checkHandle(db, handle, v.id);
 }
 
-export async function handleAction(handle: string): Promise<StepResult> {
+/** Terms version people agree to; bump it with the "Last updated" date in docs/legal. */
+const TERMS_VERSION = "2027-01-01";
+
+export async function handleAction(handle: string, adultAndAgrees: boolean): Promise<StepResult> {
   try {
-    return await submitHandle(getDb(), await viewerOrThrow(), handle);
+    // Graticule is for adults (TERMS 1): the box must be ticked, and we keep a record of it.
+    if (adultAndAgrees !== true)
+      return { ok: false, error: "Please confirm you're 18 or older and agree to the Terms." };
+    const v = await viewerOrThrow();
+    const r = await submitHandle(getDb(), v, handle);
+    if (r.ok) await audit(getDb(), v.id, "terms_accepted", { terms: TERMS_VERSION, adult: true });
+    return r;
   } catch (e) {
     return fail(e);
   }

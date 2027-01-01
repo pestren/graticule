@@ -128,6 +128,7 @@ export function UsernameStep({ initial }: { initial: string }) {
     };
   }, [value]);
 
+  const [agreed, setAgreed] = useState(false);
   const shown = error ?? (check && !check.ok ? check.message : null);
   const suggestions = check && !check.ok ? check.suggestions : [];
 
@@ -135,7 +136,7 @@ export function UsernameStep({ initial }: { initial: string }) {
     e.preventDefault();
     setError(null);
     start(async () => {
-      const r = await handleAction(withSuffix(value));
+      const r = await handleAction(withSuffix(value), agreed);
       if (!r.ok) {
         setError(r.error);
         if (r.suggestions)
@@ -179,7 +180,30 @@ export function UsernameStep({ initial }: { initial: string }) {
               ))}
             </div>
           )}
-          <Button type="submit" size="lg" disabled={pending || !check?.ok}>
+          <label className="flex items-start gap-3 text-[15px] text-ink-2">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-1 size-4 accent-ink"
+            />
+            <span>
+              I&apos;m 18 or older and I agree to the{" "}
+              <a href="/legal/terms" target="_blank" rel="noopener" className="underline">
+                Terms
+              </a>
+              ,{" "}
+              <a href="/legal/privacy" target="_blank" rel="noopener" className="underline">
+                Privacy Policy
+              </a>{" "}
+              and{" "}
+              <a href="/legal/guidelines" target="_blank" rel="noopener" className="underline">
+                Community Guidelines
+              </a>
+              .
+            </span>
+          </label>
+          <Button type="submit" size="lg" disabled={pending || !check?.ok || !agreed}>
             {pending ? "Saving…" : "Next"}
           </Button>
         </form>
@@ -303,8 +327,8 @@ export function AiStep() {
           ))}
         </div>
         <p className="mt-4 text-sm text-muted">
-          Maps made purely by AI are removed. AI-assisted maps, such as AI-classified land cover on
-          real imagery, stay and carry an AI label.
+          Maps made with AI, from AI-classified land cover to AI art, are welcome with an AI label.
+          Unlabelled AI maps are removed when reported.
         </p>
         {error && <Notice tone="error">{error}</Notice>}
         <Button

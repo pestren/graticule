@@ -42,7 +42,7 @@ export default async function LegalPage({ params }: PageProps<"/legal/[doc]">) {
       <main className="mx-auto w-full max-w-[720px] px-6 pt-8 pb-20">
         <h1 className="text-[34px] font-bold tracking-[-0.02em]">{DOCS[doc as Doc].title}</h1>
         <p className="mt-3 rounded-[12px] bg-paper-2 px-4 py-3 text-sm text-muted">
-          Draft, being reviewed before launch. Questions:{" "}
+          Questions about these policies:{" "}
           <a href="mailto:core@pestren.com" className="font-semibold text-ink">
             core@pestren.com
           </a>
