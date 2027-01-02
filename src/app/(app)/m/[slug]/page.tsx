@@ -17,6 +17,7 @@ import {
   LICENSE_LABELS,
   linkify,
   listComments,
+  mapFacts,
   myCollections,
   savedBy,
   similarMaps,
@@ -36,7 +37,13 @@ async function shareInfo(slug: string) {
   cacheLife("minutes");
   const m = await getMap(getDb(), slug, null);
   if (!m) return null;
-  return { title: m.map.title, type: m.map.type };
+  return {
+    title: m.map.title,
+    type: m.map.type,
+    description: m.map.description,
+    maker: m.source?.maker ?? null,
+    handle: m.owner.handle,
+  };
 }
 
 export async function generateMetadata({ params }: PageProps<"/m/[slug]">): Promise<Metadata> {
@@ -45,52 +52,123 @@ export async function generateMetadata({ params }: PageProps<"/m/[slug]">): Prom
   if (!info) return { title: "Map not found" };
   const title = `${info.title} on Graticule`;
   const image = `${SITE}/api/og/${slug}`;
+  const typeLabel = MAP_TYPE_LABELS[info.type as MapType] ?? "";
+  const by = info.maker ?? (info.handle ? `@${info.handle}` : null);
+  const description = (
+    info.description?.replace(/\s+/g, " ").trim() ||
+    `${typeLabel} map${by ? ` by ${by}` : ""} on Graticule.`
+  ).slice(0, 160);
   return {
     title: info.title,
-    description: `A ${MAP_TYPE_LABELS[info.type as MapType] ?? ""} map on Graticule.`,
+    description,
+    alternates: { canonical: `${SITE}/m/${slug}` },
     openGraph: {
       title,
+      description,
       siteName: "Graticule",
       type: "article",
       url: `${SITE}/m/${slug}`,
       images: [{ url: image, width: 1200, height: 630, alt: info.title }],
     },
-    twitter: { card: "summary_large_image", title, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
-/** Signed-out view (PRODUCT_RULES): title, a small image, Log in / Join. No source, description or comments. */
-function Teaser({ title, imageUrl }: { title: string; imageUrl: string }) {
+/** Signed-out visitors see the whole map page (so it can be found and cited), with this in place of Save / Like. */
+function JoinBox() {
   return (
-    <>
-      <main className="mx-auto w-full flex max-w-[520px] flex-col items-center gap-6 px-6 pt-10 pb-20 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={imageUrl}
-          alt={title}
-          className="max-h-[260px] w-auto max-w-[320px] rounded-[6px] object-contain shadow-tile blur-[1.5px]"
-        />
-        <h1 className="text-[30px] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
-        <p className="text-muted">
-          Join Graticule to see this map, its source and the people who saved it.
-        </p>
-        <div className="flex w-full max-w-[320px] flex-col gap-3">
-          <Link
-            href="/join"
-            className="rounded-full bg-ink px-6 py-3.5 font-semibold text-white no-underline"
-          >
-            Join Graticule
-          </Link>
-          <Link
-            href="/sign-in"
-            className="rounded-full border border-line px-6 py-3.5 font-semibold no-underline"
-          >
-            Log in
-          </Link>
-        </div>
-      </main>
-    </>
+    <div className="rounded-[20px] bg-paper-2 p-5" data-testid="join-box">
+      <p className="text-[15px] text-ink-2">
+        Join Graticule to save this map to a collection, like it and comment.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-3">
+        <Link
+          href="/join"
+          className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white no-underline"
+        >
+          Join Graticule
+        </Link>
+        <Link
+          href="/sign-in"
+          className="rounded-full border border-line bg-white px-5 py-2.5 font-semibold no-underline"
+        >
+          Log in
+        </Link>
+      </div>
+    </div>
   );
+}
+
+/** schema.org data for search engines and AI answers: the image, who made it, when and where. */
+function mapJsonLd(p: {
+  slug: string;
+  title: string;
+  description: string | null;
+  imageUrl: string;
+  width: number | null;
+  height: number | null;
+  createdAt: Date;
+  poster: string;
+  source: { maker: string | null; license: string; sourceUrl: string | null } | null;
+  typeLabel: string;
+  topics: string[];
+  year: string | null;
+  place: { west: number; south: number; east: number; north: number } | null;
+  ai: boolean;
+}) {
+  const license =
+    p.source?.license === "public_domain"
+      ? "https://creativecommons.org/publicdomain/mark/1.0/"
+      : p.source?.license === "cc_by"
+        ? "https://creativecommons.org/licenses/by/4.0/"
+        : p.source?.license === "cc_by_nc"
+          ? "https://creativecommons.org/licenses/by-nc/4.0/"
+          : undefined;
+  const url = `${SITE}/m/${p.slug}`;
+  const image = p.imageUrl.startsWith("http") ? p.imageUrl : `${SITE}${p.imageUrl}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Map",
+    "@id": url,
+    url,
+    name: p.title,
+    description: p.description ?? `${p.typeLabel} map on Graticule.`,
+    image: {
+      "@type": "ImageObject",
+      contentUrl: image,
+      width: p.width ?? undefined,
+      height: p.height ?? undefined,
+      creditText: p.source?.maker ?? `@${p.poster}`,
+      creator: { "@type": "Person", name: p.source?.maker ?? `@${p.poster}` },
+      copyrightNotice: p.source?.maker ?? `@${p.poster}`,
+      license,
+      acquireLicensePage: `${SITE}/legal/terms`,
+    },
+    creator: { "@type": "Person", name: p.source?.maker ?? `@${p.poster}` },
+    author: { "@type": "Person", name: `@${p.poster}`, url: `${SITE}/u/${p.poster}` },
+    datePublished: p.createdAt.toISOString(),
+    temporalCoverage: p.year ?? undefined,
+    genre: p.typeLabel,
+    keywords: [p.typeLabel, ...p.topics].join(", "),
+    isBasedOn: p.source?.sourceUrl ?? undefined,
+    license,
+    spatialCoverage: p.place
+      ? {
+          "@type": "Place",
+          geo: {
+            "@type": "GeoShape",
+            box: `${p.place.south} ${p.place.west} ${p.place.north} ${p.place.east}`,
+          },
+        }
+      : undefined,
+    ...(p.ai
+      ? {
+          digitalSourceType:
+            "https://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia",
+        }
+      : {}),
+    isPartOf: { "@type": "WebSite", name: "Graticule", url: SITE },
+  };
 }
 
 const fmt = (d: Date) =>
@@ -105,27 +183,58 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
   if (!row) notFound();
   const { map, source, owner, mine } = row;
   const imageUrl = mediaUrl(map.mediaKey);
-  if (!isMember) return <Teaser title={map.title} imageUrl={imageUrl} />;
+  const me = isMember ? viewer : null;
 
-  const [by, cols, liked, comments, similar] = await Promise.all([
-    savedBy(db, map.id, viewer.id),
-    myCollections(db, viewer.id, map.id),
-    isLiked(db, viewer.id, map.id),
-    listComments(db, map.id),
+  const [by, cols, liked, comments, similar, facts] = await Promise.all([
+    me ? savedBy(db, map.id, me.id) : null,
+    me ? myCollections(db, me.id, map.id) : [],
+    me ? isLiked(db, me.id, map.id) : false,
+    me ? listComments(db, map.id) : [],
     similarMaps(db, map, 12),
+    mapFacts(db, map.id),
   ]);
-  const myVotes = await myCommentVotes(
-    db,
-    viewer.id,
-    comments.map((c) => c.id),
-  );
+  const myVotes = me
+    ? await myCommentVotes(
+        db,
+        me.id,
+        comments.map((c) => c.id),
+      )
+    : new Set<string>();
   const typeLabel = MAP_TYPE_LABELS[map.type as MapType] ?? map.type;
-  const blur = map.aiLabel === "assisted" && viewer.aiPref === "blur";
+  // visitors get the default AI setting (blur); members their own
+  const aiPref = me?.aiPref ?? "blur";
+  const blur = map.aiLabel === "assisted" && aiPref === "blur";
   const ownerName = owner.handle ?? "someone";
+  const topics = map.topics.filter(isTopic);
+  const jsonLd = mapJsonLd({
+    slug: map.slug,
+    title: map.title,
+    description: map.description,
+    imageUrl,
+    width: map.width,
+    height: map.height,
+    createdAt: map.createdAt,
+    poster: ownerName,
+    source,
+    typeLabel,
+    topics: topics.map(topicLabel),
+    year: facts.year,
+    place: facts.place,
+    ai: map.aiLabel !== "none",
+  });
 
   return (
     <>
       <main className="mx-auto w-full max-w-[1240px] px-4 pb-20 md:px-8">
+        {map.status === "ready" && (
+          <script
+            type="application/ld+json"
+            // JSON.stringify output with "<" escaped, so a title can't close the script tag
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+            }}
+          />
+        )}
         {map.status !== "ready" && (
           <p className="mb-4 rounded-2xl bg-pink px-4 py-3 text-sm text-pink-ink">
             {map.status === "in_review"
@@ -154,31 +263,35 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
           </figure>
 
           <section className="flex min-w-0 flex-col gap-6 break-words">
-            <MapActions
-              mapId={map.id}
-              slug={map.slug}
-              title={map.title}
-              imageUrl={imageUrl}
-              liked={liked}
-              likeCount={map.likeCount}
-              collections={cols.map((c) => ({
-                id: c.id,
-                name: c.name,
-                visibility: c.visibility,
-                isProfile: c.isProfile,
-                has: !!c.has,
-              }))}
-              mine={mine}
-            />
+            {!me ? (
+              <JoinBox />
+            ) : (
+              <MapActions
+                mapId={map.id}
+                slug={map.slug}
+                title={map.title}
+                imageUrl={imageUrl}
+                liked={liked}
+                likeCount={map.likeCount}
+                collections={cols.map((c) => ({
+                  id: c.id,
+                  name: c.name,
+                  visibility: c.visibility,
+                  isProfile: c.isProfile,
+                  has: !!c.has,
+                }))}
+                mine={mine}
+              />
+            )}
             <div>
               <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold tracking-[0.08em] uppercase">
-                <Link href={`/explore?type=${map.type}`} className="text-crimson no-underline">
+                <Link href={`/maps/${map.type}`} className="text-crimson no-underline">
                   {typeLabel}
                 </Link>
-                {map.topics.filter(isTopic).map((t) => (
+                {topics.map((t) => (
                   <Link
                     key={t}
-                    href={`/explore?topic=${t}`}
+                    href={`/maps/${t}`}
                     className="text-muted no-underline hover:text-ink"
                   >
                     · {topicLabel(t)}
@@ -188,6 +301,11 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
               <h1 className="mt-1 text-[32px] leading-tight font-bold tracking-[-0.02em]">
                 {map.title}
               </h1>
+              {facts.year && (
+                <p className="mt-1 text-[15px] text-muted" data-testid="map-year">
+                  Map date: {facts.year}
+                </p>
+              )}
               {map.description && (
                 <p className="mt-3 text-[17px] leading-relaxed whitespace-pre-line text-ink-2">
                   {linkify(map.description).map((p, i) =>
@@ -274,47 +392,60 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
               </div>
             </div>
 
-            <div>
-              <h2 className="text-sm font-semibold text-faint">Saved by</h2>
-              <SavedByLine mapId={map.id} others={by.people} me={by.me} />
-              {by.collections.length > 0 && (
-                <ul className="mt-2 flex flex-col gap-1.5">
-                  {by.collections.map((c) => (
-                    <li key={c.slug} className="text-[15px]">
-                      <Link href={`/c/${c.slug}`} className="font-medium">
-                        {c.name}
-                      </Link>{" "}
-                      <span className="text-faint">
-                        {c.count} maps · @{c.handle}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            {me && by && (
+              <div>
+                <h2 className="text-sm font-semibold text-faint">Saved by</h2>
+                <SavedByLine mapId={map.id} others={by.people} me={by.me} />
+                {by.collections.length > 0 && (
+                  <ul className="mt-2 flex flex-col gap-1.5">
+                    {by.collections.map((c) => (
+                      <li key={c.slug} className="text-[15px]">
+                        <Link href={`/c/${c.slug}`} className="font-medium">
+                          {c.name}
+                        </Link>{" "}
+                        <span className="text-faint">
+                          {c.count} maps · @{c.handle}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
 
-            <Comments
-              mapId={map.id}
-              slug={map.slug}
-              initial={comments.map((c) => ({
-                id: c.id,
-                body: c.body,
-                handle: c.handle,
-                avatarUrl: c.avatarUrl,
-                score: c.score,
-                voted: myVotes.has(c.id),
-                mine: c.authorId === viewer.id,
-              }))}
-              me={{ handle: viewer.handle, avatarUrl: viewer.avatarUrl }}
-            />
+            {!me ? (
+              <p className="text-[15px] text-muted">
+                {map.commentCount > 0
+                  ? `${map.commentCount} comment${map.commentCount === 1 ? "" : "s"} · `
+                  : ""}
+                <Link href="/join" className="font-semibold text-ink">
+                  Join to read and comment
+                </Link>
+              </p>
+            ) : (
+              <Comments
+                mapId={map.id}
+                slug={map.slug}
+                initial={comments.map((c) => ({
+                  id: c.id,
+                  body: c.body,
+                  handle: c.handle,
+                  avatarUrl: c.avatarUrl,
+                  score: c.score,
+                  voted: myVotes.has(c.id),
+                  mine: c.authorId === me.id,
+                }))}
+                me={{ handle: me.handle, avatarUrl: me.avatarUrl }}
+              />
+            )}
           </section>
         </div>
 
         <section id="similar" className="mt-16 scroll-mt-6">
           <h2 className="mb-5 text-2xl font-bold">Similar maps</h2>
           <MapGrid
-            maps={viewer.aiPref === "hide" ? similar.filter((m) => !m.aiAssisted) : similar}
-            blurAi={viewer.aiPref === "blur"}
+            maps={aiPref === "hide" ? similar.filter((m) => !m.aiAssisted) : similar}
+            blurAi={aiPref === "blur"}
           />
         </section>
       </main>

@@ -299,15 +299,16 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
     const feed = await followingFeed(db, followerId);
     expect(feed.items.some((a) => a.verb === "posted" && a.maps[0]?.slug === mine.slug)).toBe(true);
 
-    // E5c: signed out, the map page is title + small image + Join only
+    // E5c (2027-01-02): signed out, the whole map page shows (for search), but saving and comments are for members
     const guest = await browser.newContext();
     const g = await guest.newPage();
     await g.goto(`/m/${mine.slug}`);
     await expect(g.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(g.getByRole("link", { name: "Join Graticule" })).toBeVisible();
-    await expect(g.getByRole("heading", { name: "Source" })).toHaveCount(0);
-    await expect(g.getByText("Creator")).toHaveCount(0);
-    await expect(g.getByText("A test sheet posted")).toHaveCount(0);
+    await expect(g.getByRole("heading", { name: "Source" })).toBeVisible();
+    await expect(g.getByRole("button", { name: /^Save/ })).toHaveCount(0);
+    await expect(g.getByRole("heading", { name: "Saved by" })).toHaveCount(0);
+    await expect(g.getByRole("link", { name: "Join to read and comment" })).toBeVisible();
     await expect(g.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
       new RegExp(`/api/og/${mine.slug}$`),

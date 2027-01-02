@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-/** E5b: signed-out visitors see the first 20 maps, then "Join to see more"; tiles open a Join prompt. */
-test("signed-out Explore shows 20 maps and never opens a map page", async ({ page }) => {
+/** E5b: signed-out visitors see the first 20 maps, then "Join to see more"; tiles open the public map page. */
+test("signed-out Explore shows 20 maps, and a map opens its public page", async ({ page }) => {
   await page.goto("/explore");
   const tiles = page.locator("#all-maps a[href^='/m/']");
   await expect(tiles).toHaveCount(20);
@@ -18,11 +18,6 @@ test("signed-out Explore shows 20 maps and never opens a map page", async ({ pag
   await cities.locator("summary").click();
   await expect(cities).toHaveAttribute("open", "");
   await expect(cities.getByText("Street grids, downtowns")).toBeVisible();
-  // a map card asks visitors to join instead of opening the map
-  await cities.locator("a[href^='/m/']").first().click();
-  await expect(page.getByRole("heading", { name: "Join to see this map" })).toBeVisible();
-  await expect(page).toHaveURL(/\/explore$/);
-  await page.keyboard.press("Escape");
   // opening another row closes this one
   const orbit = topics.locator("details", { hasText: /^\s*Orbit/i }).first();
   await orbit.locator("summary").click();
@@ -41,13 +36,8 @@ test("signed-out Explore shows 20 maps and never opens a map page", async ({ pag
     "https://github.com/pestren/graticule",
   );
 
-  await tiles.first().click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Join to see this map" })).toBeVisible();
-  await expect(page).toHaveURL(/\/explore$/);
-
   // a type opens the same way and filters to that type
-  await page.keyboard.press("Escape");
+  await page.goto("/explore");
   const orbitRow = topics.locator("details", { hasText: /^\s*Orbit/i }).first();
   await orbitRow.locator("summary").click();
   await orbitRow.getByRole("link", { name: /See all \d+ orbit maps/ }).click();
@@ -55,4 +45,37 @@ test("signed-out Explore shows 20 maps and never opens a map page", async ({ pag
   await expect(page.getByRole("heading", { name: "Orbit maps" })).toBeVisible();
   for (const c of await page.locator("#all-maps li span.truncate").allTextContents())
     expect(c).toMatch(/^Orbit/);
+});
+
+/** SEO: map pages, shelves, robots.txt, the sitemap and llms.txt are open to visitors and crawlers. */
+test("signed-out visitors and crawlers get the public pages", async ({ page, request }) => {
+  await page.goto("/explore");
+  await page.locator("#all-maps a[href^='/m/']").first().click();
+  await expect(page).toHaveURL(/\/m\//);
+  // the whole map page: title, source, rights, similar maps, and Join instead of Save
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Source" })).toBeVisible();
+  await expect(page.getByTestId("rights")).toBeVisible();
+  await expect(page.getByTestId("join-box")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Similar maps" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Save/ })).toHaveCount(0);
+  const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
+  expect(JSON.parse(ld!)["@type"]).toBe("Map");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/api\/og\//);
+
+  await page.goto("/maps/rivers");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Maps of rivers & creeks" }),
+  ).toBeVisible();
+
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toContain("Sitemap:");
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  expect(await sitemap.text()).toContain("/m/");
+  const llms = await request.get("/llms.txt");
+  expect(llms.status()).toBe(200);
+  expect(await llms.text()).toMatch(/^# Graticule/);
+  expect((await request.get("/about")).status()).toBe(200);
 });

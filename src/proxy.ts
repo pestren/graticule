@@ -9,7 +9,12 @@ import { NextResponse } from "next/server";
 const isPublic = createRouteMatcher([
   "/",
   "/explore", // signed out: first 20 maps only (PRODUCT_RULES "Signed-out visitors")
-  "/m/(.*)", // signed out: title + small image + Log in prompt only, so share previews work
+  "/m/(.*)", // signed out: the whole map page minus saving, likes and comments, so it can be found
+  "/maps/(.*)", // topic and map-type shelves
+  "/about",
+  "/robots.txt",
+  "/sitemap.xml",
+  "/llms.txt",
   "/sign-in(.*)",
   "/join(.*)",
   "/sso-callback", // Google returns here

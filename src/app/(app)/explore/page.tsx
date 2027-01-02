@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { JoinGate, JoinMoreCard } from "@/components/explore/JoinGate";
+import { JoinMoreCard } from "@/components/explore/JoinGate";
 import { MoreMaps } from "@/components/explore/MoreMaps";
 import { MapGrid } from "@/components/site/MapGrid";
 import { getDb } from "@/db";
@@ -119,9 +119,9 @@ async function Explore({ searchParams }: Props) {
           {member ? (
             <TopicLists top={shelves.top} more={shelves.more} />
           ) : (
-            <JoinGate>
+            <>
               <TopicLists top={shelves.top} more={shelves.more} />
-            </JoinGate>
+            </>
           )}
         </section>
       )}
@@ -166,9 +166,9 @@ async function Explore({ searchParams }: Props) {
             blurAi={blurAi}
           />
         ) : (
-          <JoinGate>
+          <>
             <MapGrid maps={maps} blurAi={blurAi} after={page.next ? <JoinMoreCard /> : undefined} />
-          </JoinGate>
+          </>
         )}
       </section>
     </main>

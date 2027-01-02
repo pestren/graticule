@@ -134,7 +134,9 @@ test("every page fits phones, tablets, laptops and desktops, with no serious acc
       for (const [label, url] of [
         ["landing", "/"],
         ["explore-guest", "/explore"],
-        ["map-teaser", `/m/${seeded.slug}`],
+        ["map-guest", `/m/${seeded.slug}`],
+        ["shelf", "/maps/rivers"],
+        ["about", "/about"],
         ["sign-in", "/sign-in"],
         ["join", "/sign-up"],
         ["terms", "/legal/terms"],

@@ -391,6 +391,30 @@ export async function similarMaps(db: DB, m: { id: string; type: string }, limit
   return rows.map(toGrid);
 }
 
+/** The map's year and bounding box, for the page and its schema.org data (null when not set). */
+export async function mapFacts(db: DB, mapId: string) {
+  const [r] = await db
+    .select({
+      year: sql<string | null>`extract(year from lower(${maps.mapDate}))::int::text`,
+      west: sql<number | null>`st_xmin(${maps.bbox}::geometry)`,
+      south: sql<number | null>`st_ymin(${maps.bbox}::geometry)`,
+      east: sql<number | null>`st_xmax(${maps.bbox}::geometry)`,
+      north: sql<number | null>`st_ymax(${maps.bbox}::geometry)`,
+    })
+    .from(maps)
+    .where(eq(maps.id, mapId));
+  const place =
+    r && r.west != null && r.south != null && r.east != null && r.north != null
+      ? {
+          west: Number(r.west),
+          south: Number(r.south),
+          east: Number(r.east),
+          north: Number(r.north),
+        }
+      : null;
+  return { year: r?.year ?? null, place };
+}
+
 /** Maps in a list of ids, in that order (feeds). */
 export async function mapsByIds(db: DB, ids: string[]) {
   if (ids.length === 0) return [];

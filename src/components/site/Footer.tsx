@@ -12,6 +12,7 @@ export function SiteFooter() {
       >
         <span className="font-semibold text-ink">Graticule</span>
         <Link href="/explore">Explore</Link>
+        <Link href="/about">About</Link>
         <Link href="/legal/terms">Terms</Link>
         <Link href="/legal/privacy">Privacy</Link>
         <Link href="/legal/guidelines">Community Guidelines</Link>

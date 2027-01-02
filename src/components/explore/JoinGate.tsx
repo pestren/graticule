@@ -1,32 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import { Dialog } from "@/components/ui";
-
-/**
- * Signed-out visitors can look but not open maps: a click on any map tile opens this Join / Log in
- * prompt instead (PRODUCT_RULES "Signed-out visitors").
- */
-export function JoinGate({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div
-      onClickCapture={(e) => {
-        const a = (e.target as HTMLElement).closest("a[href^='/m/']");
-        if (!a) return;
-        e.preventDefault();
-        e.stopPropagation();
-        setOpen(true);
-      }}
-    >
-      {children}
-      <Dialog open={open} onClose={() => setOpen(false)} title="Join to see this map">
-        <JoinPrompt />
-      </Dialog>
-    </div>
-  );
-}
 
 export function JoinPrompt({ heading = "Join to see this map" }: { heading?: string }) {
   return (
