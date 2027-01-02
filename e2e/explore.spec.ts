@@ -58,6 +58,10 @@ test("signed-out visitors and crawlers get the public pages", async ({ page, req
   await expect(page.getByTestId("rights")).toBeVisible();
   await expect(page.getByTestId("join-box")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Similar maps" })).toBeVisible();
+  // similar maps are locked behind Join for visitors: blurred, no links to other maps
+  const locked = page.getByTestId("similar-locked");
+  await expect(locked.getByText("See similar maps")).toBeVisible();
+  await expect(page.locator("#similar a[href^='/m/']")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Save/ })).toHaveCount(0);
   const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
   expect(JSON.parse(ld!)["@type"]).toBe("Map");

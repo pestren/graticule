@@ -99,6 +99,45 @@ function JoinBox() {
   );
 }
 
+/** Visitors see similar maps only as a blurred strip behind a Join card: no titles, no links. */
+function SimilarLocked({ images }: { images: string[] }) {
+  return (
+    <div className="relative overflow-hidden rounded-[20px]" data-testid="similar-locked">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none grid grid-cols-2 gap-4 blur-[10px] select-none sm:grid-cols-4"
+      >
+        {images.map((src, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={i} src={src} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
+        ))}
+      </div>
+      <div className="absolute inset-0 flex items-center justify-center bg-white/40 p-4">
+        <div className="max-w-[360px] rounded-[20px] bg-white p-6 text-center shadow-tile">
+          <p className="text-lg font-bold">See similar maps</p>
+          <p className="mt-1 text-[15px] text-muted">
+            Join Graticule to see maps like this one, save them and follow their makers.
+          </p>
+          <div className="mt-4 flex justify-center gap-3">
+            <Link
+              href="/join"
+              className="rounded-full bg-ink px-5 py-2.5 font-semibold text-white no-underline"
+            >
+              Join Graticule
+            </Link>
+            <Link
+              href="/sign-in"
+              className="rounded-full border border-line px-5 py-2.5 font-semibold no-underline"
+            >
+              Log in
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** schema.org data for search engines and AI answers: the image, who made it, when and where. */
 function mapJsonLd(p: {
   slug: string;
@@ -443,10 +482,14 @@ async function MapPage({ params }: { params: Promise<{ slug: string }> }) {
 
         <section id="similar" className="mt-16 scroll-mt-6">
           <h2 className="mb-5 text-2xl font-bold">Similar maps</h2>
-          <MapGrid
-            maps={aiPref === "hide" ? similar.filter((m) => !m.aiAssisted) : similar}
-            blurAi={aiPref === "blur"}
-          />
+          {me ? (
+            <MapGrid
+              maps={aiPref === "hide" ? similar.filter((m) => !m.aiAssisted) : similar}
+              blurAi={aiPref === "blur"}
+            />
+          ) : (
+            <SimilarLocked images={similar.slice(0, 8).map((m) => m.imageUrl)} />
+          )}
         </section>
       </main>
     </>

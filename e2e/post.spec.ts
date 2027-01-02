@@ -149,7 +149,7 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
     });
     await page.goto(`/c/${col.slug}`);
     await expect(page.getByRole("heading", { name: `<script>alert("n")</script>` })).toBeVisible();
-    await expect(page.getByText(`About ${evil}`)).toBeVisible();
+    await expect(page.getByRole("main").getByText(`About ${evil}`)).toBeVisible();
     await expect(page.locator("img[src='x']")).toHaveCount(0);
     expect(alerted).toBe(false);
     await db
@@ -211,7 +211,7 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
 
     // follow a public collection of someone else's: the count goes up and survives a reload
     const [pubCol] = await db
-      .select({ slug: collections.slug, id: collections.id })
+      .select({ slug: collections.slug, id: collections.id, followers: collections.followerCount })
       .from(collections)
       .where(and(eq(collections.ownerId, seeded.ownerId), eq(collections.visibility, "public")))
       .limit(1);
@@ -222,7 +222,11 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
       if (await b.isVisible()) await b.click();
       await expect(page.getByRole("button", { name: "Following" })).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 20_000 });
-    await expect(page.getByText("1 follower", { exact: true })).toBeVisible();
+    // counted from what it was (earlier aborted runs can leave follows behind)
+    const after = pubCol.followers + 1;
+    await expect(
+      page.getByText(`${after} ${after === 1 ? "follower" : "followers"}`, { exact: true }),
+    ).toBeVisible();
     await page.reload();
     await expect(page.getByRole("button", { name: "Following" })).toBeVisible();
     await page.getByRole("button", { name: "Following" }).click();
@@ -304,7 +308,9 @@ test("member: map page, save, comment, report, post a map, follower sees it", as
     const g = await guest.newPage();
     await g.goto(`/m/${mine.slug}`);
     await expect(g.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    await expect(g.getByRole("link", { name: "Join Graticule" })).toBeVisible();
+    await expect(
+      g.getByTestId("join-box").getByRole("link", { name: "Join Graticule" }),
+    ).toBeVisible();
     await expect(g.getByRole("heading", { name: "Source" })).toBeVisible();
     await expect(g.getByRole("button", { name: /^Save/ })).toHaveCount(0);
     await expect(g.getByRole("heading", { name: "Saved by" })).toHaveCount(0);

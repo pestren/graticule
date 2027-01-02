@@ -1,30 +1,12 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MapGrid } from "@/components/site/MapGrid";
 import { PageSkeleton } from "@/components/site/PageSkeleton";
-import { getDb } from "@/db";
-import { exploreMaps } from "@/lib/explore";
-import type { MapType } from "@/lib/map-types";
-import { shelf, shelves, SITE } from "@/lib/seo";
-import type { Topic } from "@/lib/topics";
+import { shelf, shelfMaps, shelves, SITE } from "@/lib/seo";
 import { STEP } from "@/lib/users";
 import { getViewer } from "@/lib/viewer";
-
-/** Up to 60 newest maps on one shelf, the same for everyone; kept a few minutes. */
-async function shelfMaps(slug: string) {
-  "use cache";
-  cacheLife("minutes");
-  const s = shelf(slug);
-  if (!s) return [];
-  const { items } = await exploreMaps(getDb(), {
-    ...(s.kind === "topic" ? { topic: slug as Topic } : { type: slug as MapType }),
-    limit: 60,
-  });
-  return items;
-}
 
 export async function generateMetadata({ params }: PageProps<"/maps/[slug]">): Promise<Metadata> {
   const s = shelf((await params).slug);

@@ -10,7 +10,7 @@
 
 ## Signed-out visitors
 - Can see the landing page, Explore, About, the topic and map-type shelves (/maps/…) and **every map page** (2027-01-02, so maps can be found on Google and cited by AI assistants). Explore shows the first 20 maps, then a "Join to see more" card; each shelf shows the newest 60.
-- On a map page they see the image, title, description, source, rights line, poster and similar maps. Saving, liking, "Saved by" and comments are for members: a Join / Log in box takes the place of Save.
+- On a map page they see the image, title, description, source, rights line, poster. Similar maps show only as a blurred strip behind a Join card. Saving, liking, "Saved by" and comments are for members: a Join / Log in box takes the place of Save.
 - Can't open profiles, collections, search results or channels.
 - Shared map links show a preview card on LinkedIn, X, WhatsApp, iMessage and so on: the map's title, description and image.
 - Crawlers get robots.txt, a sitemap of every ready map, schema.org data on map pages and llms.txt.

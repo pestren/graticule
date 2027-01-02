@@ -2,12 +2,13 @@ import { cacheLife } from "next/cache";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { maps } from "@/db/schema";
+import { exploreMaps } from "./explore";
 import { MAP_TYPE_BLURBS, MAP_TYPE_LABELS, type MapType } from "./map-types";
-import { TOPICS, topicBlurb, topicLabel } from "./topics";
+import { TOPICS, topicBlurb, topicLabel, type Topic } from "./topics";
 
-export const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://graticule.pestren.com";
-export const SITE_DESCRIPTION =
-  "Graticule is a place to find, save and share maps of every kind: historic surveys and topo sheets, aerial and satellite views, state and professional maps, hand-drawn and 3D maps, with the source and licence of each.";
+import { SITE, SITE_DESCRIPTION } from "./site";
+
+export { SITE, SITE_DESCRIPTION };
 
 /** Every shelf a visitor can browse at /maps/<slug>: the topics, then the map types. */
 export function shelves() {
@@ -47,4 +48,17 @@ export async function publicMaps(limit = 5000) {
     .where(and(eq(maps.status, "ready"), isNull(maps.deletedAt)))
     .orderBy(desc(maps.createdAt))
     .limit(limit);
+}
+
+/** Up to 60 newest maps on one shelf, the same for everyone; kept a few minutes. */
+export async function shelfMaps(slug: string) {
+  "use cache";
+  cacheLife("minutes");
+  const s = shelf(slug);
+  if (!s) return [];
+  const { items } = await exploreMaps(getDb(), {
+    ...(s.kind === "topic" ? { topic: slug as Topic } : { type: slug as MapType }),
+    limit: 60,
+  });
+  return items;
 }
